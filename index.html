@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tablero de Egresos Hospitalarios — HGR Reynosa</title><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/700.css"><style id="css">:root{--g:#691C32;--g2:#691C32;--gold:#BC955C;--verde:#13322B;--ink:#1b1b1a;--ink2:#4a4a4a;--mut:#6F7271;--bg:#f6f5f2;--card:#fff;--line:#e2ddd3;--soft:#F7F1E8;--good:#235B4E;--bad:#C00000;--warn:#8a6a1f}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-end;padding:14px 18px 10px;border-bottom:3px solid var(--gold);background:#fff}
+.brand{display:flex;align-items:center;gap:14px}.logo{height:46px;width:auto;display:block}.t0{font-size:11px;letter-spacing:.04em;color:var(--verde);font-weight:700}
+.t1{font-weight:700;color:var(--g);font-size:16px}.t2{color:var(--ink2);font-size:13px}.status{font-size:12px;color:var(--ink2)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--ink2);padding:7px 12px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--soft);border-color:var(--g);color:var(--g);font-weight:600}
+main{padding:14px;max-width:1280px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 12px}.bar label{font-weight:600;color:var(--ink2)}
+select,textarea{font:inherit;padding:6px 8px;border:1px solid #cfccc5;border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);padding:6px 11px;border-radius:999px;font:inherit;cursor:pointer}.chip.on{background:var(--soft);border-color:var(--g);color:var(--g);font-weight:600}
+.hdet summary{cursor:pointer;color:var(--g2);font-weight:600;margin:4px 0}.hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:8px}
+.hfs{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0}.hfs legend{font-weight:600;color:var(--g2);font-size:13px;padding:0 4px}.hck{display:block;font-size:13px;padding:2px 0;cursor:pointer}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hgrid>.card{margin-bottom:0}.hgt{color:var(--g2);margin:18px 2px 8px;font-size:15px}.hc .ch{height:240px}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+input[type=number]{font:inherit;padding:5px 6px;border:1px solid #cfccc5;border-radius:8px;width:76px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--g2)}.card h3{font-size:14px;margin:12px 0 6px}
+.cardh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cardh h2{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.card{margin-bottom:0}.grid2{margin-bottom:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}@media(max-width:420px){.tiles{grid-template-columns:1fr 1fr}.tv{font-size:22px}.tile{padding:8px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px}
+.tl{font-size:12px;color:var(--ink2);min-height:32px}.tv{font-size:26px;font-weight:700;margin:2px 0}.td,.ta{font-size:12px;color:var(--mut)}
+.dl{display:inline-block;padding:1px 6px;border-radius:6px;font-weight:600;font-size:12px}
+.dl.good{color:var(--good);background:#e4eeeb}.dl.bad{color:var(--bad);background:#f9e5e5}.dl.neu{color:var(--ink2);background:#efeeea}
+.ch{position:relative;height:300px}.ch.tall{height:360px}
+.t{border-collapse:collapse;width:100%;font-size:13px}.t th{background:#D9D9D9;color:#000;text-align:left;font-weight:700;padding:7px 8px;border-bottom:1px solid #A6A6A6;white-space:nowrap}
+.t td{padding:6px 8px;border-bottom:1px solid #efede9}.t .r{text-align:right}.t tr.tot td{font-weight:700;background:#faf8f5}.t tr.sec td{background:#F2F2F2;font-weight:600;color:var(--g2)}
+.t td:first-child{white-space:nowrap}.b{font-weight:700}
+.scroll{overflow-x:auto}
+.find{margin:0;padding-left:0;list-style:none}.find li{padding:6px 8px 6px 28px;border-bottom:1px solid #f0eeea;position:relative}
+.find li:before{position:absolute;left:6px;top:6px;font-weight:700}
+.find li.bad:before{content:"!";color:var(--bad)}.find li.warn:before{content:"▲";color:var(--warn);font-size:11px;top:8px}.find li.good:before{content:"✓";color:var(--good)}.find li.neu:before{content:"•";color:var(--mut)}
+.muted{color:var(--mut)}.small{font-size:12px}
+.note{background:#fff8e6;border:1px solid #f0dca8;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid}.pill.warn{color:var(--warn);border-color:#e6c97a;background:#fff8e6}
+.miss{color:var(--bad);font-weight:600}
+.btn{font:inherit;border:1px solid #cfccc5;background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}.btn.sm{padding:3px 9px;font-size:12px}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn:hover{border-color:var(--g)}
+.drop{display:block;border:2px dashed #BC955C;border-radius:12px;padding:26px;text-align:center;color:var(--g2);background:#FBF8F2;cursor:pointer}.drop.ov{background:var(--soft)}.drop input{display:none}
+.foot{max-width:1280px;margin:0 auto;padding:8px 16px 24px;border-top:1px solid var(--gold);color:var(--mut);font-size:12px}
+@media print{.tabs,.bar select,.btn,.drop{display:none}.card,.tile{break-inside:avoid}body{background:#fff}}
+</style></head><body><div id="root"></div><script id="seed" type="application/json">{"meta":{"ts":1795575140397,"updated":"2026-11-25T02:52:20.397Z"},"camas":[{"desde":"2026-03","v":{"MEDICINA INTERNA":39,"CIRUGIA GENERAL":24,"PEDIATRIA":24,"GINECO OBSTETRICIA":24,"TRAUMATOLOGIA":13}},{"desde":"2026-11","v":{"MEDICINA INTERNA":30,"CIRUGIA GENERAL":26,"PEDIATRIA":20,"GINECO OBSTETRICIA":24,"TRAUMATOLOGIA":24}}],"data":{"2026-10":{"g":{"nac":[33,0,48,0,81,0,26],"nv":[8,67,0],"fet":[5,2,0,0],"ab22":[18,1,4,13,0],"abNE":[0,0,0,0,0],"abProc":[11,4,0,0,15],"pfq":{"VASECTOMIA TRADICIONAL":[0,0,0,0,0],"VASECTOMIA SIN BISTURI":[0,0,0,0,0],"OCLUSION TUBARIA":[21,0,21,0,0]},"post":[24,7,10,7,20,6,14,0,15,10,0,8,0,0,1,3,26],"horm":[1,5,0,9],"noAcep":[18,5],"serv":[["Medicina interna",76,866,11.39,24,21,8,0,3],["Cirugía",87,593,6.82,8,6,70,8,0],["Pediatría",114,521,4.57,3,1,20,2,4],["Gineco obstetricia",149,382,2.56,1,0,137,2,4],["Otros",59,666,11.29,1,1,53,0,4],["Total",485,3028,6.24,37,29,288,12,15]],"sub":[["MEDICINA INTERNA",76,866,11.39,24,21,8,0,3],["CIRUGÍA GENERAL",87,593,6.82,8,6,70,8,0],["PEDIATRÍA",114,521,4.57,3,1,20,2,4],["GINECOLOGÍA",37,124,3.35,1,0,45,0,1],["GINECO OBSTETRICIA",112,258,2.3,0,0,92,2,3],["TRAUMATOLOGÍA",59,666,11.29,1,1,53,0,4],["Total",485,3028,6.24,37,29,288,12,15]],"anest":[["DIAGNOSTICO","DENTRO",0,6,2,0,0,0,8],["DIAGNOSTICO","FUERA",0,0,0,0,0,1135,1135],["QUIRURGICO","DENTRO",61,182,9,4,31,1,288],["QUIRURGICO","FUERA",0,0,0,8,0,4,12],["TERAPEUTICO","DENTRO",0,5,0,1,1,0,7],["TERAPEUTICO","FUERA",0,0,0,23,0,188,211]],"motivo":[0,427,17,3,37,0,1,485],"defRN":0,"corta":[0,0,0,0,0]},"o":{"res":{"ABORTO":[0,1,4,4,3,3,2,1,0,0,0,0,18],"PARTO":[0,0,26,22,16,12,5,0,0,0,0,0,81]},"ABORTO":{"proc":{"LUI":[0,0,3,4,2,1,1,0,0,0,0,0,11],"AMEU":[0,0,1,0,0,1,1,1,0,0,0,0,4],"SIN REGISTRO":[0,1,0,0,1,1,0,0,0,0,0,0,3]},"pf":{"NINGUNO":[0,0,0,1,2,1,1,0,0,0,0,0,5],"HORMONAL ORAL":[0,0,1,0,0,0,0,0,0,0,0,0,1],"INYECTABLE MENSUAL":[0,0,0,0,1,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,1,0,0,0,0,0,0,0,0,0,1],"DIU":[0,0,1,3,0,1,1,1,0,0,0,0,7],"PRESERVATIVO MASCULINO":[0,0,0,0,0,1,0,0,0,0,0,0,1],"OTRO MÉTODO":[0,0,1,0,0,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,1,0,0,0,0,0,0,0,0,0,0,1]}},"PARTO":{"tipo":{"EUTOCICO":[0,0,12,5,8,7,1,0,0,0,0,0,33],"CESAREA":[0,0,14,17,8,5,4,0,0,0,0,0,48]},"producto":{"UNICO":[0,0,26,21,16,12,5,0,0,0,0,0,80],"GEMELAR":[0,0,0,1,0,0,0,0,0,0,0,0,1]},"pf":{"NINGUNO":[0,0,5,2,4,1,1,0,0,0,0,0,13],"INYECTABLE MENSUAL":[0,0,1,2,1,0,0,0,0,0,0,0,4],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,4,4,0,1,0,0,0,0,0,0,9],"DIU":[0,0,9,4,3,1,0,0,0,0,0,0,17],"PRESERVATIVO MASCULINO":[0,0,3,1,2,1,0,0,0,0,0,0,7],"OTB":[0,0,0,6,5,5,4,0,0,0,0,0,20],"INYECTABLE TRIMESTRAL":[0,0,2,3,1,3,0,0,0,0,0,0,9],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,2,0,0,0,0,0,0,0,0,0,2]}}},"src":{"g":"102026 reporteEgresos.xls","o":"102026 ReporteEgresosObstetricia.xls"}},"2026-09":{"g":{"nac":[27,0,48,0,75,1,27],"nv":[8,67,0],"fet":[2,0,0,0],"ab22":[33,0,6,27,0],"abNE":[0,0,0,0,0],"abProc":[27,4,0,0,31],"pfq":{"VASECTOMIA TRADICIONAL":[0,0,0,0,0],"VASECTOMIA SIN BISTURI":[0,0,0,0,0],"OCLUSION TUBARIA":[23,0,21,2,0]},"post":[28,7,10,11,23,4,19,0,16,0,0,5,1,3,2,5,26],"horm":[0,4,0,12],"noAcep":[25,8],"serv":[["Medicina interna",89,813,9.13,24,19,1,2,0],["Cirugía",70,423,6.04,10,6,62,2,0],["Pediatría",107,526,4.92,3,2,19,0,0],["Gineco obstetricia",150,358,2.39,0,0,140,0,0],["Otros",55,568,10.33,1,1,59,1,0],["Total",471,2688,5.71,38,28,281,5,0]],"sub":[["MEDICINA INTERNA",89,813,9.13,24,19,1,2,0],["CIRUGÍA GENERAL",70,423,6.04,10,6,62,2,0],["PEDIATRÍA",107,526,4.92,3,2,19,0,0],["GINECOLOGÍA",28,101,3.61,0,0,34,0,0],["GINECO OBSTETRICIA",122,257,2.11,0,0,106,0,0],["TRAUMATOLOGÍA",55,568,10.33,1,1,59,1,0],["Total",471,2688,5.71,38,28,281,5,0]],"anest":[["DIAGNOSTICO","DENTRO",2,4,0,1,0,0,7],["DIAGNOSTICO","FUERA",0,0,0,1,0,1073,1074],["QUIRURGICO","DENTRO",56,192,9,0,23,1,281],["QUIRURGICO","FUERA",0,0,0,2,0,3,5],["TERAPEUTICO","DENTRO",1,1,0,0,0,0,2],["TERAPEUTICO","FUERA",0,0,2,6,0,201,209]],"motivo":[0,406,19,5,38,1,2,471],"defRN":0,"corta":[0,0,0,0,0]},"o":{"res":{"ABORTO":[0,0,6,9,7,8,2,0,1,0,0,0,33],"PARTO":[0,1,27,17,21,3,4,2,0,0,0,0,75]},"ABORTO":{"proc":{"LUI":[0,0,4,8,5,8,2,0,0,0,0,0,27],"AMEU":[0,0,2,1,1,0,0,0,0,0,0,0,4],"SIN REGISTRO":[0,0,0,0,1,0,0,0,1,0,0,0,2]},"pf":{"NINGUNO":[0,0,1,3,2,3,1,0,1,0,0,0,11],"INYECTABLE MENSUAL":[0,0,1,1,1,0,1,0,0,0,0,0,4],"DIU":[0,0,1,5,2,3,0,0,0,0,0,0,11],"PRESERVATIVO MASCULINO":[0,0,1,0,0,0,0,0,0,0,0,0,1],"DIU MEDICADO":[0,0,0,0,0,1,0,0,0,0,0,0,1],"PARCHE DÉRMICO":[0,0,1,0,1,1,0,0,0,0,0,0,3],"OTRO MÉTODO":[0,0,1,0,0,0,0,0,0,0,0,0,1],"INYECTABLE TRIMESTRAL":[0,0,0,0,1,0,0,0,0,0,0,0,1]}},"PARTO":{"tipo":{"EUTOCICO":[0,1,10,7,7,0,2,0,0,0,0,0,27],"CESAREA":[0,0,17,10,14,3,2,2,0,0,0,0,48]},"producto":{"UNICO":[0,1,27,17,20,3,3,2,0,0,0,0,73],"GEMELAR":[0,0,0,0,1,0,1,0,0,0,0,0,2]},"pf":{"NINGUNO":[0,1,6,4,2,0,1,0,0,0,0,0,14],"DIU":[0,0,10,4,3,0,0,0,0,0,0,0,17],"PRESERVATIVO MASCULINO":[0,0,1,0,3,0,0,0,0,0,0,0,4],"OTB":[0,0,0,3,12,3,3,2,0,0,0,0,23],"OTRO MÉTODO":[0,0,0,1,0,0,0,0,0,0,0,0,1],"INYECTABLE TRIMESTRAL":[0,0,6,4,1,0,0,0,0,0,0,0,11],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,4,1,0,0,0,0,0,0,0,0,5]}}},"src":{"g":"092026 reporteEgresos HGR.xls","o":"092026 ReporteEgresosObstetricia HGR.xls"}},"2026-08":{"g":{"nac":[31,1,41,0,73,2,17],"nv":[3,69,0],"fet":[0,0,1,0],"ab22":[18,0,2,16,0],"abNE":[0,0,0,0,0],"abProc":[12,5,0,0,17],"pfq":{"VASECTOMIA TRADICIONAL":[0,0,0,0,0],"VASECTOMIA SIN BISTURI":[0,0,0,0,0],"OCLUSION TUBARIA":[23,0,22,1,0]},"post":[25,9,12,4,22,7,14,1,5,2,0,3,0,0,0,9,13],"horm":[0,0,0,5],"noAcep":[25,8],"serv":[["Medicina interna",90,798,8.87,26,21,2,0,0],["Cirugía",87,582,6.69,10,8,83,7,0],["Pediatría",97,353,3.64,0,0,18,0,0],["Gineco obstetricia",136,337,2.48,1,1,113,2,0],["Otros",56,498,8.89,1,1,58,0,0],["Total",466,2568,5.51,38,31,274,9,0]],"sub":[["MEDICINA INTERNA",90,798,8.87,26,21,2,0,0],["CIRUGÍA GENERAL",87,582,6.69,10,8,83,7,0],["PEDIATRÍA",97,353,3.64,0,0,18,0,0],["GINECOLOGÍA",26,81,3.12,1,1,27,1,0],["GINECO OBSTETRICIA",110,256,2.33,0,0,86,1,0],["TRAUMATOLOGÍA",56,498,8.89,1,1,58,0,0],["Total",466,2568,5.51,38,31,274,9,0]],"anest":[["DIAGNOSTICO","DENTRO",0,5,0,0,0,0,5],["DIAGNOSTICO","FUERA",0,0,0,4,1,1127,1132],["QUIRURGICO","DENTRO",57,183,7,3,24,0,274],["QUIRURGICO","FUERA",0,0,0,8,0,1,9],["TERAPEUTICO","DENTRO",1,10,1,0,1,0,13],["TERAPEUTICO","FUERA",0,0,0,12,0,177,189]],"motivo":[1,399,23,4,38,0,1,466],"defRN":0,"corta":[0,0,0,0,0]},"o":{"res":{"ABORTO":[0,0,2,5,3,5,2,1,0,0,0,0,18],"PARTO":[0,2,17,26,18,7,3,0,0,0,0,0,73]},"ABORTO":{"proc":{"LUI":[0,0,1,4,2,3,1,1,0,0,0,0,12],"AMEU":[0,0,1,1,1,2,0,0,0,0,0,0,5],"SIN REGISTRO":[0,0,0,0,0,0,1,0,0,0,0,0,1]},"pf":{"NINGUNO":[0,0,0,2,2,2,1,0,0,0,0,0,7],"DIU":[0,0,1,2,0,1,0,0,0,0,0,0,4],"OTB":[0,0,0,0,0,1,0,0,0,0,0,0,1],"INYECTABLE TRIMESTRAL":[0,0,0,0,0,0,0,1,0,0,0,0,1],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,1,1,1,1,1,0,0,0,0,0,5]}},"PARTO":{"tipo":{"EUTOCICO":[0,1,7,10,9,2,2,0,0,0,0,0,31],"DISTOCICO VAGINAL":[0,0,0,0,0,0,1,0,0,0,0,0,1],"CESAREA":[0,1,10,16,9,5,0,0,0,0,0,0,41]},"producto":{"UNICO":[0,2,17,26,18,7,3,0,0,0,0,0,73]},"pf":{"NINGUNO":[0,0,8,5,3,1,1,0,0,0,0,0,18],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,1,1,0,0,0,0,0,0,0,0,2],"DIU":[0,2,3,7,6,2,1,0,0,0,0,0,21],"PRESERVATIVO MASCULINO":[0,0,0,2,0,1,0,0,0,0,0,0,3],"OTB":[0,0,0,8,9,3,1,0,0,0,0,0,21],"INYECTABLE TRIMESTRAL":[0,0,2,2,0,0,0,0,0,0,0,0,4],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,3,1,0,0,0,0,0,0,0,0,4]}}},"src":{"g":"082026reporteEgresos.xls","o":"082026ReporteEgresosObstetricia.xls"}},"2026-07":{"g":{"nac":[21,0,43,0,64,1,24],"nv":[1,63,0],"fet":[1,0,0,0],"ab22":[22,0,4,18,0],"abNE":[0,0,0,0,0],"abProc":[22,0,0,0,22],"pfq":{"VASECTOMIA TRADICIONAL":[0,0,0,0,0],"VASECTOMIA SIN BISTURI":[0,0,0,0,0],"OCLUSION TUBARIA":[17,2,15,0,0]},"post":[28,4,15,9,16,2,14,0,5,8,0,3,1,0,0,0,21],"horm":[0,4,1,0],"noAcep":[25,8],"serv":[["Medicina interna",86,765,8.9,22,17,3,1,0],["Cirugía",270,625,2.31,12,12,380,6,1],["Pediatría",102,486,4.76,3,3,37,2,2],["Gineco obstetricia",128,339,2.65,0,0,128,0,0],["Otros",64,649,10.14,0,0,68,1,0],["Total",650,2864,4.41,37,32,616,10,3]],"sub":[["MEDICINA INTERNA",86,765,8.9,22,17,3,1,0],["CIRUGÍA GENERAL",270,625,2.31,12,12,380,6,1],["PEDIATRÍA",102,486,4.76,3,3,37,2,2],["GINECOLOGÍA",32,105,3.28,0,0,40,0,0],["GINECO OBSTETRICIA",96,234,2.44,0,0,88,0,0],["TRAUMATOLOGÍA",64,649,10.14,0,0,68,1,0],["Total",650,2864,4.41,37,32,616,10,3]],"anest":[["DIAGNOSTICO","DENTRO",1,7,0,0,0,0,8],["DIAGNOSTICO","FUERA",0,2,0,0,0,1100,1102],["QUIRURGICO","DENTRO",64,212,7,300,31,2,616],["QUIRURGICO","FUERA",0,1,1,6,0,2,10],["TERAPEUTICO","DENTRO",1,6,0,0,2,0,9],["TERAPEUTICO","FUERA",0,0,3,16,0,170,189]],"motivo":[1,591,16,3,37,2,0,650],"defRN":0,"corta":[178,0,299,299,0]},"o":{"res":{"ABORTO":[0,0,4,8,5,1,3,0,1,0,0,0,22],"PARTO":[0,1,24,15,14,7,3,0,0,0,0,0,64]},"ABORTO":{"proc":{"LUI":[0,0,4,8,5,1,3,0,1,0,0,0,22]},"pf":{"NINGUNO":[0,0,1,6,1,0,1,0,0,0,0,0,9],"INYECTABLE MENSUAL":[0,0,0,0,2,0,0,0,0,0,0,0,2],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,1,1,0,0,0,0,0,0,0,0,2],"DIU":[0,0,2,1,2,1,2,0,1,0,0,0,9]}},"PARTO":{"tipo":{"EUTOCICO":[0,1,6,7,4,1,2,0,0,0,0,0,21],"CESAREA":[0,0,18,8,10,6,1,0,0,0,0,0,43]},"producto":{"UNICO":[0,1,24,15,13,7,3,0,0,0,0,0,63],"GEMELAR":[0,0,0,0,1,0,0,0,0,0,0,0,1]},"pf":{"NINGUNO":[0,1,6,6,2,0,1,0,0,0,0,0,16],"INYECTABLE MENSUAL":[0,0,1,1,0,0,0,0,0,0,0,0,2],"INYECTABLE BIMESTRAL":[0,0,0,0,1,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,3,1,2,0,0,0,0,0,0,0,6],"DIU":[0,0,11,2,3,2,1,0,0,0,0,0,19],"PRESERVATIVO MASCULINO":[0,0,1,1,1,0,0,0,0,0,0,0,3],"DIU MEDICADO":[0,0,0,1,0,0,0,0,0,0,0,0,1],"OTB":[0,0,2,3,5,5,1,0,0,0,0,0,16]}}},"src":{"g":"072026 reporteEgresos.xls","o":"072026 ReporteEgresosObstetricia.xls"}},"2026-05":{"g":{"nac":[30,0,33,0,63,0,19],"nv":[8,52,0],"fet":[2,0,1,0],"ab22":[31,0,14,17,0],"abNE":[0,0,0,0,0],"abProc":[25,2,0,2,29],"pfq":{"VASECTOMIA TRADICIONAL":[0,0,0,0,0],"VASECTOMIA SIN BISTURI":[0,0,0,0,0],"OCLUSION TUBARIA":[20,3,17,0,0]},"post":[10,2,6,2,19,4,13,2,5,3,0,5,15,2,0,7,26],"horm":[0,1,1,3],"noAcep":[28,7],"serv":[["Medicina interna",95,860,9.05,25,22,5,1,0],["Cirugía",90,488,5.42,9,6,69,2,0],["Pediatría",112,481,4.29,0,0,28,3,0],["Gineco obstetricia",143,344,2.41,0,0,125,2,0],["Otros",52,475,9.13,0,0,60,0,0],["Total",492,2648,5.38,34,28,287,8,0]],"sub":[["MEDICINA INTERNA",95,860,9.05,25,22,5,1,0],["CIRUGÍA GENERAL",90,488,5.42,9,6,69,2,0],["PEDIATRÍA",112,481,4.29,0,0,28,3,0],["GINECOLOGÍA",31,79,2.55,0,0,30,0,0],["GINECO OBSTETRICIA",112,265,2.37,0,0,95,2,0],["TRAUMATOLOGÍA",52,475,9.13,0,0,60,0,0],["Total",492,2648,5.38,34,28,287,8,0]],"anest":[["DIAGNOSTICO","DENTRO",1,6,0,0,1,0,8],["DIAGNOSTICO","FUERA",0,1,0,5,0,1150,1156],["QUIRURGICO","DENTRO",63,181,11,3,26,3,287],["QUIRURGICO","FUERA",0,0,0,4,0,4,8],["TERAPEUTICO","DENTRO",1,7,0,0,2,0,10],["TERAPEUTICO","FUERA",0,0,1,19,0,211,231]],"motivo":[1,440,15,2,34,0,0,492],"defRN":0,"corta":[0,0,0,0,0]},"o":{"res":{"ABORTO":[0,0,14,4,4,5,3,1,0,0,0,0,31],"PARTO":[0,0,19,18,17,9,0,0,0,0,0,0,63]},"ABORTO":{"proc":{"LUI":[0,0,10,4,4,4,2,1,0,0,0,0,25],"AMEU":[0,0,1,0,0,0,1,0,0,0,0,0,2],"SIN REGISTRO":[0,0,1,0,0,1,0,0,0,0,0,0,2],"NO ESPECIFICADO":[0,0,2,0,0,0,0,0,0,0,0,0,2]},"pf":{"NINGUNO":[0,0,4,3,3,1,3,0,0,0,0,0,14],"INYECTABLE MENSUAL":[0,0,1,0,0,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,1,0,0,0,0,0,0,0,0,0,1],"DIU":[0,0,0,0,0,2,0,0,0,0,0,0,2],"PRESERVATIVO MASCULINO":[0,0,0,0,0,1,0,0,0,0,0,0,1],"DIU MEDICADO":[0,0,3,0,0,0,0,1,0,0,0,0,4],"PARCHE DÉRMICO":[0,0,0,1,0,1,0,0,0,0,0,0,2],"OTB":[0,0,2,0,0,0,0,0,0,0,0,0,2],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,3,0,1,0,0,0,0,0,0,0,4]}},"PARTO":{"tipo":{"EUTOCICO":[0,0,6,11,7,6,0,0,0,0,0,0,30],"CESAREA":[0,0,13,7,10,3,0,0,0,0,0,0,33]},"producto":{"NO ESPECIFICADO":[0,0,0,0,1,0,0,0,0,0,0,0,1],"UNICO":[0,0,19,18,16,9,0,0,0,0,0,0,62]},"pf":{"NINGUNO":[0,0,3,5,2,4,0,0,0,0,0,0,14],"INYECTABLE BIMESTRAL":[0,0,1,0,0,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,1,0,1,0,0,0,0,0,0,0,2],"DIU":[0,0,4,3,1,0,0,0,0,0,0,0,8],"PRESERVATIVO MASCULINO":[0,0,0,2,1,1,0,0,0,0,0,0,4],"DIU MEDICADO":[0,0,7,2,2,0,0,0,0,0,0,0,11],"OTB":[0,0,1,4,9,3,0,0,0,0,0,0,17],"INYECTABLE TRIMESTRAL":[0,0,0,1,1,1,0,0,0,0,0,0,3],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,2,1,0,0,0,0,0,0,0,0,3]}}},"src":{"g":"052026 ReporteEgresos.xlsx","o":"052026 ReporteEgresosObstetricia.xlsx"}},"2026-04":{"o":{"res":{"ABORTO":[0,0,5,7,3,4,1,3,0,0,0,0,23],"PARTO":[0,0,20,15,14,4,4,0,0,0,0,0,57]},"ABORTO":{"proc":{"LUI":[0,0,4,7,2,3,1,3,0,0,0,0,20],"AMEU":[0,0,1,0,0,0,0,0,0,0,0,0,1],"NO ESPECIFICADO":[0,0,0,0,1,1,0,0,0,0,0,0,2]},"pf":{"NINGUNO":[0,0,4,3,2,3,0,1,0,0,0,0,13],"INYECTABLE MENSUAL":[0,0,0,0,0,1,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,1,1,0,0,0,0,0,0,0,0,2],"DIU MEDICADO":[0,0,0,3,1,0,1,0,0,0,0,0,5],"OTB":[0,0,0,0,0,0,0,1,0,0,0,0,1],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,0,0,0,0,0,1,0,0,0,0,1]}},"PARTO":{"tipo":{"EUTOCICO":[0,0,9,9,5,2,1,0,0,0,0,0,26],"CESAREA":[0,0,11,6,9,2,3,0,0,0,0,0,31]},"producto":{"UNICO":[0,0,20,14,14,4,4,0,0,0,0,0,56],"GEMELAR":[0,0,0,1,0,0,0,0,0,0,0,0,1]},"pf":{"NINGUNO":[0,0,10,9,5,0,2,0,0,0,0,0,26],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,2,0,0,1,0,0,0,0,0,0,3],"DIU":[0,0,1,0,0,0,0,0,0,0,0,0,1],"PRESERVATIVO MASCULINO":[0,0,2,1,1,1,0,0,0,0,0,0,5],"DIU MEDICADO":[0,0,3,4,1,0,0,0,0,0,0,0,8],"OTB":[0,0,0,0,7,2,2,0,0,0,0,0,11],"INYECTABLE TRIMESTRAL":[0,0,1,1,0,0,0,0,0,0,0,0,2],"IMPLANTE SUBDÉRMICO DOBLE VARILLA":[0,0,1,0,0,0,0,0,0,0,0,0,1]}}},"src":{"o":"042126 ReporteEgresosObstetricia ABRIL 2026.xls"}},"2026-03":{"g":{"nac":[37,0,39,0,76,1,12],"nv":[5,70,0],"fet":[0,2,0,0],"ab22":[29,0,6,23,0],"abNE":[0,0,0,0,0],"abProc":[29,0,0,0,29],"pfq":{"VASECTOMIA TRADICIONAL":[0,0,0,0,0],"VASECTOMIA SIN BISTURI":[0,0,0,0,0],"OCLUSION TUBARIA":[23,0,22,1,0]},"post":[0,0,0,0,22,3,19,0,14,22,0,4,27,0,0,0,15],"horm":[3,3,2,6],"noAcep":[16,4],"serv":[["Medicina interna",90,704,7.82,20,17,4,2,0],["Cirugía",87,387,4.45,4,2,74,7,0],["Pediatría",112,326,2.91,3,1,10,1,2],["Gineco obstetricia",143,267,1.87,0,0,134,0,0],["Otros",73,609,8.34,3,3,89,0,1],["Total",505,2293,4.54,30,23,311,10,3]],"sub":[["MEDICINA INTERNA",90,704,7.82,20,17,4,2,0],["CIRUGÍA GENERAL",87,387,4.45,4,2,74,7,0],["PEDIATRÍA",112,326,2.91,3,1,10,1,2],["GINECOLOGÍA",30,73,2.43,0,0,41,0,0],["GINECO OBSTETRICIA",113,194,1.72,0,0,93,0,0],["TRAUMATOLOGÍA",73,609,8.34,3,3,89,0,1],["Total",505,2293,4.54,30,23,311,10,3]],"anest":[["DIAGNOSTICO","DENTRO",5,4,1,0,0,0,10],["DIAGNOSTICO","FUERA",0,0,0,9,0,1177,1186],["QUIRURGICO","DENTRO",81,212,5,1,11,1,311],["QUIRURGICO","FUERA",0,0,0,6,0,4,10],["TERAPEUTICO","DENTRO",7,2,1,0,0,0,10],["TERAPEUTICO","FUERA",0,0,1,18,0,241,260]],"motivo":[1,445,22,3,30,0,4,505],"defRN":0,"corta":[0,0,0,0,0]},"src":{"g":"032026 reporteEgresos.xls","o":"032026 ReporteEgresosObstetricia.xls"},"o":{"res":{"ABORTO":[0,0,6,7,11,0,5,0,0,0,0,0,29],"PARTO":[0,1,12,27,20,12,3,1,0,0,0,0,76]},"ABORTO":{"proc":{"LUI":[0,0,6,7,11,0,5,0,0,0,0,0,29]},"pf":{"NINGUNO":[0,0,1,2,2,0,1,0,0,0,0,0,6],"HORMONAL ORAL":[0,0,0,0,1,0,2,0,0,0,0,0,3],"INYECTABLE MENSUAL":[0,0,1,0,1,0,0,0,0,0,0,0,2],"INYECTABLE BIMESTRAL":[0,0,1,0,0,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,0,0,3,2,0,0,0,0,0,0,0,5],"PRESERVATIVO MASCULINO":[0,0,1,0,0,0,0,0,0,0,0,0,1],"DIU MEDICADO":[0,0,2,2,4,0,2,0,0,0,0,0,10],"INYECTABLE TRIMESTRAL":[0,0,0,0,1,0,0,0,0,0,0,0,1]}},"PARTO":{"tipo":{"EUTOCICO":[0,0,10,13,10,3,1,0,0,0,0,0,37],"CESAREA":[0,1,2,14,10,9,2,1,0,0,0,0,39]},"producto":{"UNICO":[0,1,12,27,19,12,3,1,0,0,0,0,75],"GEMELAR":[0,0,0,0,1,0,0,0,0,0,0,0,1]},"pf":{"NINGUNO":[0,0,3,3,2,2,0,0,0,0,0,0,10],"INYECTABLE MENSUAL":[0,0,0,0,1,0,0,0,0,0,0,0,1],"INYECTABLE BIMESTRAL":[0,0,0,1,0,0,0,0,0,0,0,0,1],"IMPLANTE SUBDÉRMICO UNA VARILLA":[0,1,5,5,5,1,0,0,0,0,0,0,17],"PRESERVATIVO MASCULINO":[0,0,2,1,0,0,0,0,0,0,0,0,3],"DIU MEDICADO":[0,0,2,9,4,2,0,0,0,0,0,0,17],"OTB":[0,0,0,4,7,7,3,1,0,0,0,0,22],"INYECTABLE TRIMESTRAL":[0,0,0,4,1,0,0,0,0,0,0,0,5]}}}}}}</script><script id="app">/* Tablero de Egresos HGR Reynosa — app */
+"use strict";
+var HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tablero de Egresos Hospitalarios — HGR Reynosa</title><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/700.css">';
+var MES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+var MESL=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var PAL=["#9F2241","#235B4E","#BC955C","#6F7271","#10312B","#691C32","#98989A","#DDC9A3"];
+var LOGO="data:image/png;base64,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";
+var AGES=["<12","12–14","15–19","20–24","25–29","30–34","35–39","40–44","45–49","50–54","55–59","60+"];
+
+/* ---------- utilidades ---------- */
+function U(s){return String(s==null?"":s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim().toUpperCase();}
+function isNum(s){return /^-?\d+(\.\d+)?$/.test(String(s).replace(/,/g,"").trim());}
+function N(s){return parseFloat(String(s).replace(/,/g,""));}
+function lbl(k){var p=k.split("-");return MES[+p[1]-1]+" "+p[0];}
+function lblL(k){var p=k.split("-");return MESL[+p[1]-1]+" "+p[0];}
+function sum(a){return a.reduce(function(x,y){return x+(+y||0);},0);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function fmt(v,f){if(v==null||isNaN(v))return "—";if(f==="p")return v.toFixed(1)+"%";if(f==="d")return v.toFixed(2);return Math.round(v).toLocaleString("es-MX");}
+
+/* ---------- PARSER de reportes SINBA ---------- */
+function rowsFromHTML(html,DP){
+  html=html.replace(/<br\s*\/?>/gi," ");
+  var doc=new (DP||DOMParser)().parseFromString(html,"text/html");
+  var out=[];
+  doc.querySelectorAll("tr").forEach(function(tr){
+    if(tr.querySelector("table"))return;
+    var cells=[];
+    for(var i=0;i<tr.children.length;i++){var c=tr.children[i];if(c.tagName==="TD"||c.tagName==="TH"){var t=c.textContent.replace(/\s+/g," ").trim();if(t!=="")cells.push(t);}}
+    if(cells.length)out.push(cells);
+  });
+  return {rows:out,text:doc.body?doc.body.textContent:html};
+}
+function rowsFromGrid(grid){
+  var out=[];grid.forEach(function(r){var c=r.map(function(x){return String(x==null?"":x).replace(/\s+/g," ").trim();}).filter(function(x){return x!=="";});if(c.length)out.push(c);});
+  return out;
+}
+function parseRows(rows,fullText){
+  var T=U(fullText||rows.map(function(r){return r.join(" ");}).join(" "));
+  var m=/DEL\s+(\d{2})\/(\d{2})\/(\d{4})/.exec(T);
+  if(!m)throw new Error("No se encontró el periodo (\"Del dd/mm/aaaa\") en el archivo.");
+  var key=m[3]+"-"+m[2];
+  if(T.indexOf("REPORTE GERENCIAL")>=0)return {key:key,type:"g",data:parseG(rows)};
+  if(T.indexOf("EGRESOS OBSTETRICOS")>=0)return {key:key,type:"o",data:parseO(rows)};
+  throw new Error("No se reconoce el tipo de reporte (se esperaba REPORTE GERENCIAL o EGRESOS OBSTÉTRICOS).");
+}
+function parseG(rows){
+  var R=rows.map(function(r){return r.map(U);});
+  function find(lab,from){for(var i=from||0;i<R.length;i++){if(R[i].indexOf(lab)>=0)return i;}return -1;}
+  function numAfter(i,n){if(i<0)return null;for(var j=i+1;j<R.length&&j<i+8;j++){var r=rows[j];if(r.length>=n&&r.every(isNum))return r.map(N);}return null;}
+  function need(v,what){if(!v)throw new Error("No se encontró la sección: "+what);return v;}
+  var g={};
+  g.nac=need(numAfter(find("EUTOCICOS"),7),"Nacimientos atendidos").slice(0,7);
+  g.nv=need(numAfter(find("DE 22 A 36 SEMANAS"),3),"Nacidos vivos").slice(0,3);
+  var f=need(numAfter(find("DE 22 A 27 SEMANAS"),14),"Defunciones fetales / abortos");
+  g.fet=f.slice(0,4);g.ab22=f.slice(4,9);g.abNE=f.slice(9,14);
+  var il=-1;for(var i=0;i<R.length;i++){if(R[i][0]==="LUI"&&R[i].indexOf("AMEU")>=0){il=i;break;}}
+  g.abProc=need(numAfter(il,5),"Para abortos").slice(0,5);
+  g.pfq={};["VASECTOMIA TRADICIONAL","VASECTOMIA SIN BISTURI","OCLUSION TUBARIA"].forEach(function(l){var k=find(l);if(k>=0){var nums=rows[k].filter(isNum).map(N);g.pfq[l]=nums.slice(-5);}});
+  g.post=need(numAfter(find("INSERCION DIU"),17),"Aceptantes PF postevento").slice(0,17);
+  g.horm=numAfter(find("HORMONAL ORAL"),4)||[0,0,0,0];
+  var na=-1;for(var i2=0;i2<R.length;i2++){if(R[i2].some(function(c){return c.indexOf("NO ACEPTANTES DE METODO")===0;})){na=i2;break;}}
+  g.noAcep=(numAfter(na,2)||[0,0]).slice(0,2);
+  function servTable(start){var out=[];for(var j=start+1;j<R.length;j++){var r=rows[j];if(r.length>=9&&!isNum(r[0])&&r.slice(-8).every(isNum)){out.push([r[0]].concat(r.slice(-8).map(N)));if(U(r[0])==="TOTAL")break;}else if(out.length&&r.length>=9)break;}return out;}
+  var s1=-1,s2=-1;for(var k2=0;k2<R.length;k2++){if(R[k2][0]==="SERVICIO"){if(s1<0)s1=k2;else{s2=k2;break;}}}
+  g.serv=need(s1>=0&&servTable(s1).length?servTable(s1):null,"Egresos por servicio");
+  g.sub=s2>=0?servTable(s2):[];
+  g.anest=[];rows.forEach(function(r){var u=U(r[1]);if(r.length>=9&&(u==="DENTRO"||u==="FUERA")&&r.slice(2).every(isNum))g.anest.push([U(r[0]),u].concat(r.slice(2,9).map(N)));});
+  g.motivo=need(numAfter(find("CURACION"),8),"Egresos según motivo").slice(0,8);
+  var rn=numAfter(find("RECIEN NACIDOS EN EL HOSPITAL"),1);g.defRN=rn?rn[0]:0;
+  g.corta=(numAfter(find("PERSONAS ATENDIDAS"),5)||[0,0,0,0,0]).slice(0,5);
+  return g;
+}
+function parseO(rows){
+  var o={res:{},ABORTO:{},PARTO:{}},blk=null,sec=null;
+  var SEC={"TIPO DE PROCEDIMIENTO DE ABORTO":"proc","METODO DE PLANIFICACION FAMILIAR":"pf","TIPO DE PARTO":"tipo","PRODUCTO DEL EMBARAZO":"producto"};
+  rows.forEach(function(r){
+    var u0=U(r[0]);
+    if(u0==="ATENCION OBSTETRICA"){blk="res";sec=null;return;}
+    if(r.length===1&&(u0==="ABORTO"||u0==="PARTO")){blk=u0;sec=null;return;}
+    if(r.length===1&&SEC[u0]){sec=SEC[u0];return;}
+    if(r.length>=14&&!isNum(r[0])&&r.slice(-13).every(isNum)){
+      var v=r.slice(-13).map(N),name=r[0].trim().toUpperCase();if(name==="NULL")name="SIN REGISTRO";
+      if(blk==="res"){if(u0!=="TOTAL")o.res[u0]=v;}
+      else if(blk&&sec){(o[blk][sec]=o[blk][sec]||{})[name]=v;}
+    }
+  });
+  if(!o.res.PARTO&&!o.res.ABORTO)throw new Error("No se encontró la tabla de atención obstétrica.");
+  return o;
+}
+async function parseFile(file){
+  var buf=await file.arrayBuffer();var bytes=new Uint8Array(buf);
+  var head=new TextDecoder("latin1").decode(bytes.slice(0,4096)).toLowerCase();
+  if(head.indexOf("<table")>=0||head.indexOf("<html")>=0||head.indexOf("<tr")>=0){
+    var txt=new TextDecoder("utf-8").decode(bytes);if(txt.indexOf(String.fromCharCode(65533))>=0)txt=new TextDecoder("windows-1252").decode(bytes);
+    var h=rowsFromHTML(txt);return parseRows(h.rows,h.text);
+  }
+  if(typeof XLSX==="undefined")throw new Error("No cargó la librería para leer Excel; revisa tu conexión y recarga.");
+  var wb=XLSX.read(buf,{type:"array"});var all=[];
+  wb.SheetNames.forEach(function(n){all=all.concat(rowsFromGrid(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""})));});
+  return parseRows(all);
+}
+if(typeof module!=="undefined")module.exports={rowsFromHTML:rowsFromHTML,rowsFromGrid:rowsFromGrid,parseRows:parseRows};
+
+/* ---------- INDICADORES ---------- */
+function totRow(g){return g.serv[g.serv.length-1];}
+function aceptantes(g){var p=g.post;return p[0]+p[4]+p[8]+p[9]+p[10]+p[11]+p[12]+p[13]+p[14]+p[15];}
+/* camas censables y productividad hospitalaria */
+var SERV6=["MEDICINA INTERNA","CIRUGIA GENERAL","PEDIATRIA","GINECO OBSTETRICIA","TRAUMATOLOGIA"];
+function dim(k){var p=k.split("-");return new Date(+p[0],+p[1],0).getDate();}
+function keyOf(d){var ks=Object.keys(DATA);for(var i=0;i<ks.length;i++){if(DATA[ks[i]]===d)return ks[i];}return null;}
+function camasFor(k){var c=null;CAMAS.slice().sort(function(a,b){return a.desde<b.desde?-1:1;}).forEach(function(e){if(e.desde<=k)c=e.v;});return c;}
+function camasServ(k,name){var c=camasFor(k);if(!c)return null;var u=U(name);if(u==="TOTAL"){var t=sum(SERV6.map(function(s){return +c[s]||0;}));return t>0?t:null;}if(u==="OTROS")u="TRAUMATOLOGIA";if(u==="CIRUGIA")u="CIRUGIA GENERAL";var v=+c[u];return v>0?v:null;}
+function hosp(r,k){if(!k)return {};var u0=U(r[0]);if(u0==="GINECOLOGIA")return {};
+  if(u0==="GINECO OBSTETRICIA"&&DATA[k]&&DATA[k].g){var gs=servList(DATA[k]).filter(function(q){var x=U(q[0]);return x==="GINECOLOGIA"||x==="GINECO OBSTETRICIA";});r=[r[0],sum(gs.map(function(q){return q[1];})),sum(gs.map(function(q){return q[2];}))];}
+  var c=camasServ(k,r[0]),D=dim(k),dc=c?c*D:null;return {camas:c,dc:dc,ocup:dc?r[2]/dc*100:null,rot:c?r[1]/c:null,isust:(dc&&r[1])?(dc-r[2])/r[1]:null,pdp:r[2]/D};}
+function hcols(r,k){if(U(r[0])==="GINECOLOGIA")return '<td class="r muted small" colspan="4">incluida en Gineco-Obstetricia</td>';var h=hosp(r,k);return '<td class="r">'+fmt(h.camas)+'</td><td class="r">'+fmt(h.ocup,"p")+'</td><td class="r">'+fmt(h.rot,"d")+'</td><td class="r">'+fmt(h.isust,"d")+'</td>';}
+var IND=[
+ {id:"egr",l:"Egresos hospitalarios",f:"n",b:0,s:"g",fn:function(d){return totRow(d.g)[1];}},
+ {id:"dias",l:"Días estancia",f:"n",b:0,s:"g",fn:function(d){return totRow(d.g)[2];}},
+ {id:"prom",l:"Promedio de días estancia",f:"d",b:-1,s:"g",fn:function(d){var t=totRow(d.g);return t[2]/t[1];}},
+ {id:"ocup",l:"% de ocupación hospitalaria (aprox.)",f:"p",b:0,s:"g",fn:function(d){return hosp(totRow(d.g),keyOf(d)).ocup;}},
+ {id:"rot",l:"Índice de rotación de camas (egresos por cama)",f:"d",b:0,s:"g",fn:function(d){return hosp(totRow(d.g),keyOf(d)).rot;}},
+ {id:"isust",l:"Intervalo de sustitución (días)",f:"d",b:0,s:"g",fn:function(d){return hosp(totRow(d.g),keyOf(d)).isust;}},
+ {id:"pdp",l:"Promedio diario de pacientes hospitalizados (aprox.)",f:"d",b:0,s:"g",fn:function(d){return hosp(totRow(d.g),keyOf(d)).pdp;}},
+ {id:"egrd",l:"Egresos por día",f:"d",b:0,s:"g",fn:function(d){return totRow(d.g)[1]/dim(keyOf(d));}},
+ {id:"def",l:"Defunciones hospitalarias",f:"n",b:-1,s:"g",fn:function(d){return totRow(d.g)[4];}},
+ {id:"def48",l:"Defunciones > 48 h",f:"n",b:-1,s:"g",fn:function(d){return totRow(d.g)[5];}},
+ {id:"defm48",l:"Defunciones < 48 h",f:"n",b:-1,s:"g",fn:function(d){var t=totRow(d.g);return t[4]-t[5];}},
+ {id:"mb",l:"Tasa de mortalidad bruta (%)",f:"p",b:-1,s:"g",fn:function(d){var t=totRow(d.g);return t[4]/t[1]*100;}},
+ {id:"mn",l:"Tasa de mortalidad neta >48 h (%)",f:"p",b:-1,s:"g",fn:function(d){var t=totRow(d.g);return t[5]/t[1]*100;}},
+ {id:"qx",l:"Cirugías en quirófano",f:"n",b:0,s:"g",fn:function(d){return totRow(d.g)[6];}},
+ {id:"qxf",l:"Cirugías fuera de quirófano",f:"n",b:0,s:"g",fn:function(d){return totRow(d.g)[7];}},
+ {id:"qxd",l:"Cirugías en quirófano por día",f:"d",b:0,s:"g",fn:function(d){return totRow(d.g)[6]/dim(keyOf(d));}},
+ {id:"pgral",l:"% de cirugías en quirófano con anestesia general",f:"p",b:0,s:"g",fn:function(d){var r=d.g.anest.filter(function(x){return x[0]==="QUIRURGICO"&&x[1]==="DENTRO";})[0];return r&&r[8]?r[2]/r[8]*100:null;}},
+ {id:"iaas",l:"Infecciones intrahospitalarias",f:"n",b:-1,s:"g",fn:function(d){return totRow(d.g)[8];}},
+ {id:"tiaas",l:"Tasa de IAAS por 100 egresos",f:"d",b:-1,s:"g",fn:function(d){var t=totRow(d.g);return t[8]/t[1]*100;}},
+ {id:"nac",l:"Nacimientos atendidos",f:"n",b:0,s:"go",fn:function(d){return d.g?d.g.nac[4]:sum(Object.values(d.o.PARTO.tipo||{}).map(function(v){return v[12];}));}},
+ {id:"ces",l:"Cesáreas",f:"n",b:-1,s:"go",fn:function(d){return d.g?d.g.nac[2]:((d.o.PARTO.tipo||{}).CESAREA||[])[12]||0;}},
+ {id:"pces",l:"% de cesáreas",f:"p",b:-1,s:"go",fn:function(d){var n=IX.nac(d),c=IX.ces(d);return n?c/n*100:null;}},
+ {id:"pcesad",l:"% de cesáreas en partos de adolescentes (<20)",f:"p",b:-1,s:"go",fn:function(d){if(!d.o||!d.o.PARTO||!d.o.PARTO.tipo||!d.o.res.PARTO)return null;var c=d.o.PARTO.tipo.CESAREA||[],p=d.o.res.PARTO,t=p[0]+p[1]+p[2];return t?((c[0]||0)+(c[1]||0)+(c[2]||0))/t*100:null;}},
+ {id:"padol",l:"% de partos en adolescentes (<20)",f:"p",b:-1,s:"go",fn:function(d){if(d.g){var n=d.g.nac;return n[4]?(n[5]+n[6])/n[4]*100:null;}var p=d.o.res.PARTO;return p&&p[12]?(p[0]+p[1]+p[2])/p[12]*100:null;}},
+ {id:"abo",l:"Abortos atendidos",f:"n",b:0,s:"go",fn:function(d){return d.g?d.g.ab22[0]+d.g.abNE[0]:(d.o.res.ABORTO||[])[12];}},
+ {id:"rabn",l:"Abortos por cada 100 nacimientos",f:"d",b:-1,s:"go",fn:function(d){var n=IX.nac(d),a=IX.abo(d);return n&&a!=null?a/n*100:null;}},
+ {id:"prem",l:"% nacidos vivos pretérmino (22–36 sem)",f:"p",b:-1,s:"g",fn:function(d){var v=d.g.nv;return sum(v)?v[0]/sum(v)*100:null;}},
+ {id:"fet",l:"Defunciones fetales",f:"n",b:-1,s:"g",fn:function(d){return sum(d.g.fet);}},
+ {id:"tmf",l:"Tasa de mortalidad fetal (por 1,000 nacimientos)",f:"d",b:-1,s:"g",fn:function(d){var f=sum(d.g.fet),t=sum(d.g.nv)+f;return t?f/t*1000:null;}},
+ {id:"apeo",l:"Cobertura APEO (aceptantes PF postevento) %",f:"p",b:1,s:"g",fn:function(d){var a=aceptantes(d.g),n=d.g.noAcep[0];return a+n?a/(a+n)*100:null;}},
+ {id:"otb",l:"Oclusiones tubarias",f:"n",b:0,s:"g",fn:function(d){var x=d.g.pfq["OCLUSION TUBARIA"];return x?x[0]:null;}},
+ {id:"pmej",l:"% de egresos por curación o mejoría",f:"p",b:1,s:"g",fn:function(d){var m=d.g.motivo;return m[7]?(m[0]+m[1])/m[7]*100:null;}},
+ {id:"pvol",l:"% de altas voluntarias",f:"p",b:-1,s:"g",fn:function(d){var m=d.g.motivo;return m[7]?m[2]/m[7]*100:null;}},
+ {id:"ptras",l:"% de traslados a otra unidad",f:"p",b:0,s:"g",fn:function(d){var m=d.g.motivo;return m[7]?m[3]/m[7]*100:null;}},
+ {id:"vol",l:"Altas voluntarias",f:"n",b:-1,s:"g",fn:function(d){return d.g.motivo[2];}},
+ {id:"tras",l:"Traslados a otra unidad",f:"n",b:0,s:"g",fn:function(d){return d.g.motivo[3];}},
+ {id:"fuga",l:"Fugas",f:"n",b:-1,s:"g",fn:function(d){return d.g.motivo[5];}},
+ {id:"corta",l:"Corta estancia: personas atendidas",f:"n",b:0,s:"g",fn:function(d){return d.g.corta[0];}}
+];
+var IX={};IND.forEach(function(i){IX[i.id]=function(d){try{if(!d)return null;if(i.s==="g"&&!d.g)return null;if(i.s==="go"&&!d.g&&!d.o)return null;var v=i.fn(d);return (v==null||isNaN(v))?null:v;}catch(e){return null;}};});
+function I(id){return IND.filter(function(x){return x.id===id;})[0];}
+
+/* ---------- estado ---------- */
+var DATA={},META={},CAMAS=[],CAP=null,STORE="hgr-egresos-v1",charts={};
+function keys(){return Object.keys(DATA).sort();}
+function gkeys(){return keys().filter(function(k){return DATA[k].g;});}
+function prevKey(k,needG){var ks=needG?gkeys():keys();var i=ks.indexOf(k);return i>0?ks[i-1]:null;}
+var VIEW="mes",SEL=null,CA=null,CB=null,HIND="egr",PENDING=[];
+
+function init(){
+  try{var s=JSON.parse(document.getElementById("seed").textContent);DATA=s.data||{};META=s.meta||{};CAMAS=s.camas||[];}catch(e){DATA={};}
+  try{var l=JSON.parse(localStorage.getItem(STORE)||"null");if(l&&l.meta&&(l.meta.ts||0)>(META.ts||0)){DATA=l.data;META=l.meta;if(l.camas)CAMAS=l.camas;META.local=true;}}catch(e){}
+  var ks=keys();SEL=ks[ks.length-1]||null;var gk=gkeys();CB=gk[gk.length-1]||null;CA=gk[gk.length-2]||CB;
+  var h=(location.hash||"").replace("#","");if(["mes","historico","comparar","servicios","obstetricia","datos"].indexOf(h)>=0)VIEW=h;
+  document.getElementById("root").innerHTML=SHELL;
+  document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){VIEW=b.dataset.v;try{location.hash=VIEW;}catch(e){}render();};});
+  window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(h&&h!==VIEW&&document.querySelector('.tabs button[data-v="'+h+'"]')){VIEW=h;render();}});
+  render();
+  var tries=0;(function hook(){if(window.claude&&window.claude.use){window.claude.use("artifact").then(function(a){CAP=a;renderStatus();}).catch(function(){});}else if(tries++<10){setTimeout(hook,500);}})();
+}
+var SHELL='<header class="top"><div class="brand"><img class="logo" src="'+LOGO+'" alt="IMSS Bienestar"><div><div class="t0">SERVICIOS PÚBLICOS DE SALUD IMSS BIENESTAR</div><div class="t1">Hospital General Reynosa “Dr. José María Cantú Garza”</div><div class="t2">CLUES TSIMB001260 · Región 2 – Reynosa · Tablero de Egresos Hospitalarios (Reporte Gerencial y Egresos Obstétricos, SINBA)</div></div></div><div id="status" class="status"></div></header>'+
+'<nav class="tabs"><button data-v="mes">Mes</button><button data-v="historico">Histórico</button><button data-v="comparar">Comparar meses</button><button data-v="servicios">Servicios</button><button data-v="obstetricia">Obstetricia</button><button data-v="datos">Cargar datos</button></nav><main id="view"></main>'+
+'<footer class="foot">Fuente: reportes mensuales de Estadística (SINBA) — Reporte Gerencial y Egresos Obstétricos por tipo de atención. Indicadores calculados por el tablero.</footer>';
+
+function renderStatus(){
+  var el=document.getElementById("status");if(!el)return;
+  var ks=keys();
+  el.innerHTML=(ks.length?'<span>'+ks.length+' meses cargados ('+lbl(ks[0])+' – '+lbl(ks[ks.length-1])+')</span>':'<span>Sin datos</span>')+
+   (META.local?' <span class="pill warn">Con cambios guardados solo en este navegador</span>':'');
+}
+function destroyCharts(){Object.keys(charts).forEach(function(k){try{charts[k].destroy();}catch(e){}});charts={};}
+function render(){
+  destroyCharts();
+  document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===VIEW);});
+  renderStatus();
+  var v=document.getElementById("view");
+  if(!keys().length&&VIEW!=="datos"){v.innerHTML='<section class="card"><p>Aún no hay meses cargados. Ve a <b>Cargar datos</b>.</p></section>';return;}
+  ({mes:vMes,historico:vHist,comparar:vComp,servicios:vServ,obstetricia:vObs,datos:vDatos})[VIEW](v);
+}
+function monthSel(id,val,onlyG){var ks=onlyG?gkeys():keys();return '<select id="'+id+'">'+ks.slice().reverse().map(function(k){return '<option value="'+k+'"'+(k===val?" selected":"")+'>'+lblL(k)+(DATA[k].g?"":" (solo obstétrico)")+'</option>';}).join("")+'</select>';}
+
+/* ---------- delta chip ---------- */
+function delta(cur,prev,ind){
+  if(cur==null||prev==null)return '<span class="dl neu">sin comparativo</span>';
+  var d=cur-prev,pc=prev?d/prev*100:null;
+  if((ind.f==="p"&&Math.abs(d)<0.05)||(ind.f==="d"&&Math.abs(d)<0.005)||(ind.f==="n"&&d===0))return '<span class="dl neu">■ sin cambio</span>';
+  var cls="neu";if(ind.b&&Math.abs(d)>1e-9)cls=(d*ind.b>0)?"good":"bad";
+  var arrow=d>0?"▲":d<0?"▼":"■";
+  var txt=ind.f==="p"?(d>0?"+":"")+d.toFixed(1)+" pts":(d>0?"+":"")+(ind.f==="d"?d.toFixed(2):Math.round(d).toLocaleString("es-MX"));
+  if(pc!=null&&ind.f!=="p")txt+=" ("+(pc>0?"+":"")+pc.toFixed(0)+"%)";
+  var word=cls==="good"?"favorable":cls==="bad"?"desfavorable":"";
+  return '<span class="dl '+cls+'" title="'+word+'">'+arrow+' '+txt+'</span>';
+}
+function avgOf(id,excl){var vs=keys().filter(function(k){return k!==excl;}).map(function(k){return IX[id](DATA[k]);}).filter(function(v){return v!=null;});return vs.length?sum(vs)/vs.length:null;}
+
+/* ---------- VISTA MES ---------- */
+function vMes(v){
+  var k=SEL,d=DATA[k],pk=prevKey(k),pd=pk?DATA[pk]:null;
+  var tiles=["egr","prom","ocup","rot","isust","pdp","mb","mn","qx","tiaas","nac","pces","padol","abo","apeo","pmej"];
+  var h='<div class="bar"><label>Mes: '+monthSel("selM",k)+'</label><span class="muted">Comparativo contra '+(pk?lblL(pk):"— (no hay mes previo)")+' y contra el promedio histórico</span></div>';
+  if(!d.g)h+='<div class="note">Para '+lblL(k)+' solo se cargó el reporte obstétrico. Sube el <b>Reporte Gerencial</b> de este mes en <b>Cargar datos</b> para ver egresos, mortalidad, cirugías e IAAS.</div>';
+  if(d.g&&!camasFor(k))h+='<div class="note">Faltan las <b>camas censables</b> para calcular % de ocupación, índice de rotación e intervalo de sustitución. Captúralas en <b>Cargar datos</b>.</div>';
+  h+='<section class="tiles">'+tiles.map(function(id){var ind=I(id),c=IX[id](d);if(c==null)return "";var p=pd?IX[id](pd):null,a=avgOf(id,k);
+    return '<div class="tile"><div class="tl">'+ind.l+'</div><div class="tv">'+fmt(c,ind.f)+'</div><div class="td">vs mes previo: '+delta(c,p,ind)+'</div><div class="ta">Promedio histórico: '+fmt(a,ind.f)+'</div></div>';}).join("")+'</section>';
+  h+='<section class="card"><h2>Hallazgos del mes</h2><ul class="find">'+findings(k).map(function(x){return '<li class="'+x[0]+'">'+x[1]+'</li>';}).join("")+'</ul><p class="muted small">Generados automáticamente comparando con el mes previo y el promedio de los meses cargados. Verifique contra la fuente antes de reportar.</p></section>';
+  if(d.g){
+    h+='<div class="grid2"><section class="card"><h2>Egresos por servicio</h2><div class="ch"><canvas id="cServ"></canvas></div></section>';
+    h+='<section class="card"><h2>Egresos según motivo</h2>'+tableMotivo(d.g)+'</section></div>';
+    h+='<section class="card"><h2>Procedimientos por tipo de anestesia</h2>'+tableAnest(d.g)+'</section>';
+  }
+  v.innerHTML=h;
+  document.getElementById("selM").onchange=function(e){SEL=e.target.value;render();};
+  if(d.g){var s=(d.g.sub&&d.g.sub.length?d.g.sub:d.g.serv).filter(function(r){return U(r[0])!=="TOTAL";});
+    charts.s=hbar("cServ",s.map(function(r){return nice(r[0]);}),[{label:"Egresos",data:s.map(function(r){return r[1];}),backgroundColor:PAL[0]}]);}
+}
+function nice(s){var u=U(s);var map={"MEDICINA INTERNA":"Medicina Interna","CIRUGIA GENERAL":"Cirugía General","CIRUGIA":"Cirugía","PEDIATRIA":"Pediatría","GINECOLOGIA":"Ginecología","GINECO OBSTETRICIA":"Gineco-Obstetricia","TRAUMATOLOGIA":"Traumatología","OTROS":"Otros (Traumatología)"};return map[u]||s;}
+function tableMotivo(g){var L=["Curación","Mejoría","Voluntad propia","Traslado a otra unidad","Defunción","Fuga","Otro"],t=g.motivo[7]||1;
+  return '<table class="t"><thead><tr><th>Motivo</th><th class="r">Egresos</th><th class="r">%</th></tr></thead><tbody>'+L.map(function(x,i){return '<tr><td>'+x+'</td><td class="r">'+fmt(g.motivo[i])+'</td><td class="r">'+fmt(g.motivo[i]/t*100,"p")+'</td></tr>';}).join("")+'<tr class="tot"><td>Total</td><td class="r">'+fmt(g.motivo[7])+'</td><td class="r">100%</td></tr></tbody></table>';}
+function tableAnest(g){var H=["General","Regional","Sedación","Local","Combinada","No usó","Total"];
+  return '<div class="scroll"><table class="t"><thead><tr><th>Procedimiento</th><th>Quirófano</th>'+H.map(function(x){return '<th class="r">'+x+'</th>';}).join("")+'</tr></thead><tbody>'+g.anest.map(function(r){return '<tr><td>'+cap(r[0])+'</td><td>'+cap(r[1])+'</td>'+r.slice(2).map(function(x){return '<td class="r">'+fmt(x)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';}
+var ACR={"LUI":1,"AMEU":1,"DIU":1,"OTB":1,"PF":1};var ACC={"DIAGNOSTICO":"Diagnóstico","QUIRURGICO":"Quirúrgico","TERAPEUTICO":"Terapéutico","EUTOCICO":"Eutócico","CESAREA":"Cesárea","DISTOCICO VAGINAL":"Distócico vaginal","UNICO":"Único"};
+function cap(s){var u=U(s);if(ACC[u])return ACC[u];s=String(s).split(" ").map(function(w){return ACR[U(w)]?w.toUpperCase():w.toLowerCase();}).join(" ");return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ---------- hallazgos automáticos ---------- */
+function findings(k){
+  var d=DATA[k],pk=prevKey(k),pd=pk?DATA[pk]:null,F=[];
+  function cmp(id,thr){var ind=I(id),c=IX[id](d),a=avgOf(id,k),p=pd?IX[id](pd):null;if(c==null)return;
+    if(a!=null&&a!==0){var r=(c-a)/Math.abs(a)*100;if(Math.abs(r)>=thr){var worse=ind.b?((c-a)*ind.b<0):false,better=ind.b?((c-a)*ind.b>0):false;
+      F.push([worse?"bad":better?"good":"neu",'<b>'+ind.l+'</b>: '+fmt(c,ind.f)+', '+(Math.abs(r)>200?(r>0?'muy por arriba':'muy por debajo'):(r>0?Math.abs(r).toFixed(0)+'% por arriba':Math.abs(r).toFixed(0)+'% por debajo'))+' del promedio histórico ('+fmt(a,ind.f)+').']);}}}
+  if(d.g){
+    var t=totRow(d.g);
+    F.push(["neu",'Se registraron <b>'+fmt(t[1])+' egresos</b> con '+fmt(t[2])+' días estancia (promedio '+fmt(t[2]/t[1],"d")+' días)'+(pd&&pd.g?'; '+(t[1]>=totRow(pd.g)[1]?'+':'')+fmt(t[1]-totRow(pd.g)[1])+' egresos respecto a '+lblL(pk)+'.':'.')]);
+    cmp("egr",15);cmp("prom",12);cmp("mb",15);cmp("mn",15);cmp("tiaas",25);cmp("qx",15);
+    var hh=hosp(t,k);if(hh.ocup!=null){F.push(["neu",'<b>Ocupación (aprox.): '+fmt(hh.ocup,"p")+'</b> con '+fmt(hh.camas)+' camas censables; índice de rotación '+fmt(hh.rot,"d")+' egresos por cama; intervalo de sustitución '+fmt(hh.isust,"d")+' días.']);
+      var so=servList(d).map(function(r){return [r,hosp(r,k)];}).filter(function(x){return x[1].ocup!=null;}).sort(function(a,b){return b[1].ocup-a[1].ocup;});
+      if(so.length){var top=so[0],low=so[so.length-1];F.push([top[1].ocup>100?"warn":"neu",'Mayor ocupación: <b>'+nice(top[0][0])+'</b> ('+fmt(top[1].ocup,"p")+')'+(so.length>1?'; menor: '+nice(low[0][0])+' ('+fmt(low[1].ocup,"p")+').':'.')+(top[1].ocup>100?' Más de 100% significa más días estancia que días cama disponibles (camas no censables en uso, o estancias largas que egresaron este mes).':'')]);}
+      cmp("ocup",10);}
+    var s=(d.g.sub&&d.g.sub.length?d.g.sub:d.g.serv).filter(function(r){return U(r[0])!=="TOTAL";});
+    var mx=s.slice().sort(function(a,b){return b[3]-a[3];})[0];if(mx)F.push(["neu",'El mayor promedio de estancia lo tiene <b>'+nice(mx[0])+'</b> ('+fmt(mx[3],"d")+' días).']);
+    var dd=s.slice().sort(function(a,b){return b[4]-a[4];})[0];if(dd&&t[4])F.push(["neu",'<b>'+nice(dd[0])+'</b> concentra '+fmt(dd[4])+' de '+fmt(t[4])+' defunciones ('+fmt(dd[4]/t[4]*100,"p")+').']);
+    s.forEach(function(r){var hist=gkeys().filter(function(x){return x!==k;}).map(function(x){var row=(DATA[x].g.sub&&DATA[x].g.sub.length?DATA[x].g.sub:DATA[x].g.serv).filter(function(q){return U(q[0])===U(r[0]);})[0];return row?row[1]:null;}).filter(function(x){return x!=null;});
+      if(hist.length){var a=sum(hist)/hist.length;if(a&&r[1]>=a*1.5)F.push(["warn",'<b>'+nice(r[0])+'</b> tuvo '+fmt(r[1])+' egresos, '+((r[1]/a-1)*100).toFixed(0)+'% más que su promedio ('+fmt(a)+'). Verificar si corresponde a una jornada quirúrgica o a un error de captura.']);}});
+    if(t[8]>0)F.push(["warn",'Se notificaron <b>'+fmt(t[8])+' infecciones intrahospitalarias</b> ('+s.filter(function(r){return r[8]>0;}).map(function(r){return nice(r[0])+": "+r[8];}).join(", ")+').']);
+    else F.push(["neu",'El reporte no registra infecciones intrahospitalarias en el mes; conviene contrastarlo con la notificación de la UVEH.']);
+    var g=d.g;if(g.motivo[2]+g.motivo[5]>0)F.push(["neu",'Altas voluntarias: '+fmt(g.motivo[2])+'; fugas: '+fmt(g.motivo[5])+'; traslados: '+fmt(g.motivo[3])+'.']);
+    if(g.corta[0]>0)F.push(["neu",'Corta estancia: '+fmt(g.corta[0])+' personas atendidas y '+fmt(g.corta[3])+' cirugías.']);
+  }
+  var pc=IX.pces(d);if(pc!=null)F.push([pc>30?"bad":"neu",'<b>Cesáreas: '+fmt(pc,"p")+'</b> de los nacimientos'+(pc>15?' — por arriba del rango de referencia de la OMS (10–15%).':'.')]);
+  cmp("pces",10);
+  var pa=IX.padol(d);if(pa!=null)F.push([pa>=25?"warn":"neu",'<b>'+fmt(pa,"p")+'</b> de los partos fueron en adolescentes (menores de 20 años).']);
+  if(d.g){var ap=IX.apeo(d);if(ap!=null)F.push([ap<80?"warn":"good",'Cobertura de anticoncepción post evento obstétrico (APEO): <b>'+fmt(ap,"p")+'</b> ('+fmt(aceptantes(d.g))+' aceptantes, '+fmt(d.g.noAcep[0])+' no aceptantes).']);
+    if(sum(d.g.fet)>0)F.push(["warn",'Defunciones fetales registradas: <b>'+fmt(sum(d.g.fet))+'</b>.']);}
+  if(d.g&&d.o&&d.o.res.ABORTO&&d.o.res.ABORTO[12]!==d.g.ab22[0]+d.g.abNE[0])F.push(["warn",'Discrepancia: abortos en reporte obstétrico ('+d.o.res.ABORTO[12]+') vs gerencial ('+(d.g.ab22[0]+d.g.abNE[0])+').']);
+  if(d.o&&d.o.ABORTO.proc&&(d.o.ABORTO.proc["SIN REGISTRO"]||d.o.ABORTO.proc["NO ESPECIFICADO"])){var ns=((d.o.ABORTO.proc["SIN REGISTRO"]||[])[12]||0)+((d.o.ABORTO.proc["NO ESPECIFICADO"]||[])[12]||0);if(ns)F.push(["warn",'Calidad del registro: '+ns+' aborto(s) sin tipo de procedimiento especificado.']);}
+  return F;
+}
+
+/* ---------- HISTÓRICO ---------- */
+function rangeKeys(){var ks=keys();if(!ks.length)return ks;var out=[],p=ks[0].split('-').map(Number),e=ks[ks.length-1];for(var i=0;i<240;i++){var k=p[0]+'-'+String(p[1]).padStart(2,'0');out.push(k);if(k===e)break;p[1]++;if(p[1]>12){p[1]=1;p[0]++;}}return out;}
+function vHist(v){
+  var ks=rangeKeys();
+  var h=histControls();
+  h+='<div id="hG"></div>';
+  h+='<section class="card"><div class="cardh"><h2>Serie histórica de indicadores</h2><button class="btn" id="cpT">Copiar tabla (para Excel)</button></div><div class="scroll"><table class="t" id="tH"><thead><tr><th>Indicador</th>'+ks.map(function(k){return '<th class="r">'+lbl(k)+'</th>';}).join("")+'<th class="r">Promedio</th></tr></thead><tbody>'+
+    IND.map(function(i){var vals=ks.map(function(k){return IX[i.id](DATA[k]);}),ok=vals.filter(function(x){return x!=null;});return '<tr><td>'+i.l+'</td>'+vals.map(function(x){return '<td class="r">'+fmt(x,i.f)+'</td>';}).join("")+'<td class="r b">'+fmt(ok.length?sum(ok)/ok.length:null,i.f)+'</td></tr>';}).join("")+'</tbody></table></div></section>';
+  v.innerHTML=h;
+  bindHist();
+  document.getElementById("cpT").onclick=function(){copyTable("tH",this);};
+  drawHist(ks);return;
+  var ind=I(HIND),pts=ks.map(function(k){return IX[HIND](DATA[k]);}),ok=pts.filter(function(x){return x!=null;}),a=ok.length?sum(ok)/ok.length:null;
+  document.getElementById("hT").textContent=ind.l;
+  var mxI=pts.indexOf(Math.max.apply(null,ok)),mnI=pts.indexOf(Math.min.apply(null,ok));
+  document.getElementById("hS").textContent=ok.length?("Promedio "+fmt(a,ind.f)+" · Máximo "+fmt(pts[mxI],ind.f)+" ("+lblL(ks[mxI])+") · Mínimo "+fmt(pts[mnI],ind.f)+" ("+lblL(ks[mnI])+")"+(ok.length<ks.length?" · Meses sin dato: "+ks.filter(function(k,i){return pts[i]==null;}).map(lbl).join(", "):"")):"Sin datos para este indicador.";
+  charts.h=line("cH",ks.map(lbl),[{label:ind.l,data:pts,borderColor:PAL[0],backgroundColor:PAL[0]},{label:"Promedio",data:ks.map(function(){return a;}),borderColor:"#8a8986",borderDash:[5,4],pointRadius:0,borderWidth:1.5}],ind.f);
+}
+var HGROUPS=[["prod","Productividad y camas",["egr","dias","prom","ocup","rot","isust","pdp","egrd"]],["mort","Mortalidad",["def","def48","defm48","mb","mn","fet","tmf"]],["qx","Cirugía y anestesia",["qx","qxf","qxd","pgral","corta"]],["iaas","Infecciones (IAAS)",["iaas","tiaas"]],["obs","Obstetricia",["nac","ces","pces","pcesad","padol","abo","rabn","prem"]],["pf","Planificación familiar",["apeo","otb"]],["mot","Motivo de egreso",["pmej","pvol","ptras","vol","tras","fuga"]]];
+var HSTATE=(function(){try{var s=JSON.parse(localStorage.getItem("hgr-hist-sel")||"null");if(s&&s.sel)return s;}catch(e){}return {g:"prod",sel:HGROUPS[0][2].slice()};})();
+function saveH(){try{localStorage.setItem("hgr-hist-sel",JSON.stringify(HSTATE));}catch(e){}}
+function rerenderKeep(){var y=window.scrollY||0;render();try{window.scrollTo(0,y);}catch(e){}}
+function histControls(){
+  var chips=HGROUPS.map(function(g){return '<button class="chip'+(HSTATE.g===g[0]?' on':'')+'" data-hg="'+g[0]+'">'+g[1]+'</button>';}).join("")+'<button class="chip'+(HSTATE.g==="all"?' on':'')+'" data-hg="all">Todos</button><button class="chip'+(HSTATE.g==="custom"?' on':'')+'" data-hg="custom">Personalizado</button>';
+  var list=HGROUPS.map(function(g){return '<fieldset class="hfs"><legend>'+g[1]+'</legend>'+g[2].map(function(id){return '<label class="hck"><input type="checkbox" value="'+id+'"'+(HSTATE.sel.indexOf(id)>=0?' checked':'')+'> '+I(id).l+'</label>';}).join("")+'</fieldset>';}).join("");
+  return '<section class="card"><div class="cardh"><h2>Indicadores a graficar</h2><span class="muted small" id="hCnt"></span></div><div class="chips">'+chips+'</div><details class="hdet"'+(HSTATE.g==="custom"?' open':'')+'><summary>Elegir indicadores uno por uno</summary><div class="hlist">'+list+'</div><p><button class="btn sm" id="hNone">Quitar todos</button></p></details></section>';
+}
+function bindHist(){
+  document.querySelectorAll("[data-hg]").forEach(function(b){b.onclick=function(){var g=b.dataset.hg;HSTATE.g=g;if(g==="all")HSTATE.sel=IND.map(function(i){return i.id;});else if(g!=="custom")HSTATE.sel=HGROUPS.filter(function(x){return x[0]===g;})[0][2].slice();saveH();rerenderKeep();};});
+  document.querySelectorAll(".hck input").forEach(function(c){c.onchange=function(){var s=[];document.querySelectorAll(".hck input").forEach(function(x){if(x.checked)s.push(x.value);});HSTATE.sel=s;HSTATE.g="custom";saveH();rerenderKeep();};});
+  var n=document.getElementById("hNone");if(n)n.onclick=function(){HSTATE.sel=[];HSTATE.g="custom";saveH();rerenderKeep();};
+}
+function drawHist(ks){
+  var G=document.getElementById("hG");if(!G)return;var sel=HSTATE.sel,h="",list=[],multi=HGROUPS.filter(function(g){return g[2].some(function(id){return sel.indexOf(id)>=0;});}).length>1;
+  HGROUPS.forEach(function(g){var ids=g[2].filter(function(id){return sel.indexOf(id)>=0;});if(!ids.length)return;
+    h+=(multi||HSTATE.g==="custom"?'<h3 class="hgt">'+g[1]+'</h3>':'<div style="height:4px"></div>')+'<div class="hgrid">'+ids.map(function(id){list.push(id);return '<section class="card hc"><h2>'+I(id).l+'</h2><div class="ch"><canvas id="hc_'+id+'"></canvas></div><p class="muted small" id="hs_'+id+'"></p></section>';}).join("")+'</div>';});
+  G.innerHTML=list.length?h+'<div style="height:14px"></div>':'<section class="card"><p class="muted">Elige un grupo o marca indicadores para ver sus gráficas.</p></section>';
+  var cnt=document.getElementById("hCnt");if(cnt)cnt.textContent=list.length+" gráfica(s)";
+  list.forEach(function(id){var ind=I(id),pts=ks.map(function(k){return IX[id](DATA[k]);}),ok=pts.filter(function(x){return x!=null;}),a=ok.length?sum(ok)/ok.length:null,s=document.getElementById("hs_"+id);
+    if(ok.length){var mx=Math.max.apply(null,ok),mn=Math.min.apply(null,ok);s.textContent="Promedio "+fmt(a,ind.f)+" · Máx. "+fmt(mx,ind.f)+" ("+lbl(ks[pts.indexOf(mx)])+") · Mín. "+fmt(mn,ind.f)+" ("+lbl(ks[pts.indexOf(mn)])+")"+(ok.length<ks.length?" · Sin dato: "+ks.filter(function(k,i){return pts[i]==null;}).map(lbl).join(", "):"");}else s.textContent="Sin datos para este indicador.";
+    charts["h_"+id]=line("hc_"+id,ks.map(lbl),[{label:ind.l,data:pts,borderColor:PAL[0],backgroundColor:PAL[0]},{label:"Promedio",data:ks.map(function(){return a;}),borderColor:"#8a8986",borderDash:[5,4],pointRadius:0,borderWidth:1.5}],ind.f);});
+}
+var SMET={"1":["Egresos","n"],"2":["Días estancia","n"],"3":["Promedio de días estancia","d"],"o":["% de ocupación (aprox.)","p"],"r":["Índice de rotación (egresos por cama)","d"],"s":["Intervalo de sustitución (días)","d"],"4":["Defunciones","n"],"5":["Defunciones > 48 h","n"],"m":["Mortalidad bruta (%)","p"],"n":["Mortalidad neta > 48 h (%)","p"],"6":["Cirugías en quirófano","n"],"7":["Cirugías fuera de quirófano","n"],"8":["Infecciones intrahospitalarias (IAAS)","n"],"t":["IAAS por 100 egresos","d"]};
+var SGROUPS=[["prod","Productividad y camas",["1","2","3","o","r","s"]],["mort","Mortalidad",["4","5","m","n"]],["qx","Cirugía",["6","7"]],["iaas","Infecciones (IAAS)",["8","t"]]];
+var SSTATE=(function(){try{var s=JSON.parse(localStorage.getItem("hgr-serv-sel")||"null");if(s&&s.sel)return s;}catch(e){}return {g:"prod",sel:SGROUPS[0][2].slice()};})();
+function saveS(){try{localStorage.setItem("hgr-serv-sel",JSON.stringify(SSTATE));}catch(e){}}
+function smet(f,r,x){var v;if(f==="o")v=hosp(r,x).ocup;else if(f==="r")v=hosp(r,x).rot;else if(f==="s")v=hosp(r,x).isust;else if(f==="m")v=r[1]?r[4]/r[1]*100:null;else if(f==="n")v=r[1]?r[5]/r[1]*100:null;else if(f==="t")v=r[1]?r[8]/r[1]*100:null;else if(f==="3")v=r[1]?r[2]/r[1]:null;else v=r[+f];return (v==null||isNaN(v))?null:v;}
+var SHIDE=(function(){try{var x=JSON.parse(localStorage.getItem("hgr-serv-hide")||"null");if(Array.isArray(x))return x;}catch(e){}return [];})();
+function saveSH(){try{localStorage.setItem("hgr-serv-hide",JSON.stringify(SHIDE));}catch(e){}}
+function srvColor(n,gk){var i=unionServ(gk).indexOf(n);return PAL[(i<0?0:i)%8];}
+function syncSrv(){Object.keys(charts).forEach(function(k){if(k.indexOf("s_")!==0||!charts[k])return;var c=charts[k];c.data.datasets.forEach(function(d){d.hidden=SHIDE.indexOf(d._srv)>=0;});c.update("none");});
+  document.querySelectorAll("[data-srv]").forEach(function(b){b.classList.toggle("on",SHIDE.indexOf(b.dataset.srv)<0);});}
+function srvLegendClick(e,item,legend){var d=legend.chart.data.datasets[item.datasetIndex];if(!d||!d._srv)return;var i=SHIDE.indexOf(d._srv);if(i>=0)SHIDE.splice(i,1);else SHIDE.push(d._srv);saveSH();syncSrv();}
+function servControls(gk){
+  var chips=SGROUPS.map(function(g){return '<button class="chip'+(SSTATE.g===g[0]?' on':'')+'" data-sg="'+g[0]+'">'+g[1]+'</button>';}).join("")+'<button class="chip'+(SSTATE.g==="all"?' on':'')+'" data-sg="all">Todos</button><button class="chip'+(SSTATE.g==="custom"?' on':'')+'" data-sg="custom">Personalizado</button>';
+  var list=SGROUPS.map(function(g){return '<fieldset class="hfs"><legend>'+g[1]+'</legend>'+g[2].map(function(id){return '<label class="hck"><input type="checkbox" class="sck" value="'+id+'"'+(SSTATE.sel.indexOf(id)>=0?' checked':'')+'> '+SMET[id][0]+'</label>';}).join("")+'</fieldset>';}).join("");
+  return '<section class="card"><div class="cardh"><h2>Tendencia mensual por servicio</h2><span class="muted small" id="sCnt"></span></div><div class="chips">'+chips+'</div><details class="hdet"'+(SSTATE.g==="custom"?' open':'')+'><summary>Elegir indicadores uno por uno</summary><div class="hlist">'+list+'</div><p><button class="btn sm" id="sNone">Quitar todos</button></p></details><div class="cardh" style="margin-top:8px"><b class="small">Servicios visibles en todas las gráficas</b><button class="btn sm" id="sAll">Mostrar todos</button></div><div class="chips">'+unionServ(gk).map(function(n){return '<button class="chip'+(SHIDE.indexOf(n)<0?' on':'')+'" data-srv="'+n+'"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+srvColor(n,gk)+';margin-right:6px;vertical-align:0"></span>'+nice(n)+'</button>';}).join("")+'</div><p class="muted small" style="margin:6px 0 0">Al apagar un servicio aquí o en la leyenda de cualquier gráfica, se apaga en todas.</p></section>';
+}
+function bindServ(){
+  document.querySelectorAll("[data-sg]").forEach(function(b){b.onclick=function(){var g=b.dataset.sg;SSTATE.g=g;if(g==="all")SSTATE.sel=Object.keys(SMET);else if(g!=="custom")SSTATE.sel=SGROUPS.filter(function(x){return x[0]===g;})[0][2].slice();saveS();rerenderKeep();};});
+  document.querySelectorAll(".sck").forEach(function(c){c.onchange=function(){var s=[];document.querySelectorAll(".sck").forEach(function(x){if(x.checked)s.push(x.value);});SSTATE.sel=s;SSTATE.g="custom";saveS();rerenderKeep();};});
+  var n=document.getElementById("sNone");if(n)n.onclick=function(){SSTATE.sel=[];SSTATE.g="custom";saveS();rerenderKeep();};
+  document.querySelectorAll("[data-srv]").forEach(function(b){b.onclick=function(){var x=b.dataset.srv,i=SHIDE.indexOf(x);if(i>=0)SHIDE.splice(i,1);else SHIDE.push(x);saveSH();syncSrv();};});
+  var a=document.getElementById("sAll");if(a)a.onclick=function(){SHIDE=[];saveSH();syncSrv();};
+}
+function drawServ(gk){
+  var G=document.getElementById("sG");if(!G)return;var sel=SSTATE.sel,h="",list=[],names=unionServ(gk);
+  SGROUPS.forEach(function(g){var ids=g[2].filter(function(id){return sel.indexOf(id)>=0;});if(!ids.length)return;
+    h+='<h3 class="hgt">'+g[1]+'</h3><div class="hgrid">'+ids.map(function(id){list.push(id);return '<section class="card hc"><h2>'+SMET[id][0]+'</h2><div class="ch" style="height:300px"><canvas id="sc_'+id+'"></canvas></div>'+((id==="o"||id==="r"||id==="s")?'<p class="muted small">Ginecología va incluida en Gineco-Obstetricia (comparten camas).</p>':'')+'</section>';}).join("")+'</div>';});
+  G.innerHTML=list.length?h+'<div style="height:14px"></div>':'<section class="card"><p class="muted">Elige un grupo o marca indicadores para ver sus gráficas.</p></section>';
+  var cnt=document.getElementById("sCnt");if(cnt)cnt.textContent=list.length+" gráfica(s)";
+  list.forEach(function(f){var ds=names.map(function(n,i){return {label:nice(n),data:gk.map(function(x){var r=servRow(DATA[x],n);return r?smet(f,r,x):null;}),borderColor:PAL[i%8],backgroundColor:PAL[i%8],borderDash:i>=4?[6,3]:undefined,_srv:n,hidden:SHIDE.indexOf(n)>=0};}).filter(function(d){return d.data.some(function(v){return v!=null;});});
+    var ch=charts["s_"+f]=line("sc_"+f,gk.map(lbl),ds,SMET[f][1]);if(ch){ch.options.plugins.legend.onClick=srvLegendClick;ch.update("none");}});
+}
+function copyTable(id,btn){var rows=[].slice.call(document.getElementById(id).rows).map(function(r){return [].slice.call(r.cells).map(function(c){return c.textContent;}).join("\t");}).join("\n");
+  var done=function(ok){btn.textContent=ok?"Copiado ✓":"No se pudo copiar";setTimeout(function(){btn.textContent="Copiar tabla (para Excel)";},1800);};
+  try{navigator.clipboard.writeText(rows).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}}
+
+/* ---------- COMPARAR ---------- */
+function vComp(v){
+  var gk=gkeys();if(gk.length<1){v.innerHTML='<section class="card"><p>Se necesita al menos un Reporte Gerencial.</p></section>';return;}
+  var A=DATA[CA],B=DATA[CB];
+  var h='<div class="bar"><label>Mes A: '+monthSel("sA",CA,true)+'</label><label>Mes B: '+monthSel("sB",CB,true)+'</label><span class="muted">La variación se calcula de A hacia B</span></div>';
+  h+='<section class="card"><h2>'+lblL(CA)+' vs '+lblL(CB)+'</h2><div class="scroll"><table class="t" id="tC"><thead><tr><th>Indicador</th><th class="r">'+lbl(CA)+'</th><th class="r">'+lbl(CB)+'</th><th class="r">Variación</th></tr></thead><tbody>'+
+   IND.map(function(i){var a=IX[i.id](A),b=IX[i.id](B);if(a==null&&b==null)return "";return '<tr><td>'+i.l+'</td><td class="r">'+fmt(a,i.f)+'</td><td class="r">'+fmt(b,i.f)+'</td><td class="r">'+delta(b,a,i)+'</td></tr>';}).join("")+'</tbody></table></div><p class="muted small">Verde = cambio favorable, rojo = desfavorable, gris = indicador de volumen sin dirección deseable.</p></section>';
+  h+='<div class="grid2"><section class="card"><h2>Egresos por servicio</h2><div class="ch"><canvas id="cC1"></canvas></div></section><section class="card"><h2>Promedio de días estancia por servicio</h2><div class="ch"><canvas id="cC2"></canvas></div></section></div>';
+  h+='<section class="card"><h2>Mortalidad bruta por servicio (%)</h2><div class="ch"><canvas id="cC3"></canvas></div></section>';
+  v.innerHTML=h;
+  document.getElementById("sA").onchange=function(e){CA=e.target.value;render();};
+  document.getElementById("sB").onchange=function(e){CB=e.target.value;render();};
+  var names=unionServ([CA,CB]);
+  function col(dd,f){return names.map(function(n){var r=servRow(dd,n);return r?f(r):null;});}
+  var lab=names.map(nice);
+  charts.c1=bar("cC1",lab,[{label:lbl(CA),data:col(A,function(r){return r[1];}),backgroundColor:PAL[0]},{label:lbl(CB),data:col(B,function(r){return r[1];}),backgroundColor:PAL[1]}]);
+  charts.c2=bar("cC2",lab,[{label:lbl(CA),data:col(A,function(r){return r[3];}),backgroundColor:PAL[0]},{label:lbl(CB),data:col(B,function(r){return r[3];}),backgroundColor:PAL[1]}],"d");
+  charts.c3=bar("cC3",lab,[{label:lbl(CA),data:col(A,function(r){return r[1]?r[4]/r[1]*100:0;}),backgroundColor:PAL[0]},{label:lbl(CB),data:col(B,function(r){return r[1]?r[4]/r[1]*100:0;}),backgroundColor:PAL[1]}],"p");
+}
+function servList(dd){return (dd.g.sub&&dd.g.sub.length?dd.g.sub:dd.g.serv).filter(function(r){return U(r[0])!=="TOTAL";});}
+function servRow(dd,n){return servList(dd).filter(function(r){return U(r[0])===n;})[0];}
+function unionServ(ks){var s=[];ks.forEach(function(k){servList(DATA[k]).forEach(function(r){var u=U(r[0]);if(s.indexOf(u)<0)s.push(u);});});return s;}
+
+/* ---------- SERVICIOS ---------- */
+function vServ(v){
+  var gk=gkeys();if(!gk.length){v.innerHTML='<section class="card"><p>Sin Reporte Gerencial cargado.</p></section>';return;}
+  var k=DATA[SEL]&&DATA[SEL].g?SEL:gk[gk.length-1],d=DATA[k];
+  var h='<div class="bar"><label>Mes: '+monthSel("selS",k,true)+'</label></div>';
+  h+='<section class="card"><div class="cardh"><h2>Indicadores por servicio — '+lblL(k)+'</h2><button class="btn" id="cpS">Copiar tabla (para Excel)</button></div><div class="scroll"><table class="t" id="tS"><thead><tr><th>Servicio</th><th class="r">Egresos</th><th class="r">Días estancia</th><th class="r">Prom. estancia</th><th class="r">Camas</th><th class="r">% ocupación*</th><th class="r">Rotación</th><th class="r">Int. sustitución</th><th class="r">Defunciones</th><th class="r">Def. &gt;48 h</th><th class="r">Mort. bruta</th><th class="r">Mort. neta</th><th class="r">Cirugías quirófano</th><th class="r">Fuera quirófano</th><th class="r">IAAS</th><th class="r">IAAS /100 egr.</th></tr></thead><tbody>'+
+   (d.g.sub&&d.g.sub.length?d.g.sub:d.g.serv).map(function(r){var t=U(r[0])==="TOTAL";return '<tr'+(t?' class="tot"':'')+'><td>'+(t?"Total":nice(r[0]))+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+fmt(r[2])+'</td><td class="r">'+fmt(r[2]/r[1],"d")+'</td>'+hcols(r,k)+'<td class="r">'+fmt(r[4])+'</td><td class="r">'+fmt(r[5])+'</td><td class="r">'+fmt(r[1]?r[4]/r[1]*100:null,"p")+'</td><td class="r">'+fmt(r[1]?r[5]/r[1]*100:null,"p")+'</td><td class="r">'+fmt(r[6])+'</td><td class="r">'+fmt(r[7])+'</td><td class="r">'+fmt(r[8])+'</td><td class="r">'+fmt(r[1]?r[8]/r[1]*100:null,"d")+'</td></tr>';}).join("")+'</tbody></table></div></section>';
+  h+='<p class="muted small">* % de ocupación aproximado: usa los días estancia de los egresos del mes en lugar de los días paciente del censo diario. Rotación = egresos ÷ camas censables. Intervalo de sustitución = (días cama disponibles − días estancia) ÷ egresos. Las camas de Gineco-Obstetricia incluyen a Ginecología, por lo que su ocupación se calcula con los egresos y días estancia de ambas. '+(camasFor(k)?'':'<span class="miss">Faltan camas censables (Cargar datos).</span>')+'</p>';
+  h+=servControls(gk);
+  h+='<div hidden><label><select id="selSI"><option value="1">Egresos</option><option value="3">Promedio días estancia</option><option value="o">% de ocupación (aprox.)</option><option value="r">Índice de rotación</option><option value="4">Defunciones</option><option value="m">Mortalidad bruta %</option><option value="6">Cirugías en quirófano</option><option value="8">IAAS</option></select></label></div>';
+  h+='<div id="sG"></div>';
+  v.innerHTML=h;
+  document.getElementById("selS").onchange=function(e){SEL=e.target.value;render();};
+  document.getElementById("cpS").onclick=function(){copyTable("tS",this);};
+  var selI=document.getElementById("selSI");selI.value=window._sI||"1";
+  function draw(){window._sI=selI.value;if(charts.s)charts.s.destroy();var names=unionServ(gk),f=selI.value;
+    var ds=names.map(function(n,i){return {label:nice(n),data:gk.map(function(x){var r=servRow(DATA[x],n);if(!r)return null;if(f==="o")return hosp(r,x).ocup;if(f==="r")return hosp(r,x).rot;return f==="m"?(r[1]?r[4]/r[1]*100:null):r[+f];}),borderColor:PAL[i%8],backgroundColor:PAL[i%8]};});
+    charts.s=line("cS",gk.map(lbl),ds,(f==="m"||f==="o")?"p":(f==="3"||f==="r")?"d":"n");document.getElementById("sT").textContent="Tendencia mensual por servicio — "+selI.options[selI.selectedIndex].text;}
+  bindServ();drawServ(gk);
+}
+
+/* ---------- OBSTETRICIA ---------- */
+function vObs(v){
+  var k=SEL,d=DATA[k];
+  var h='<div class="bar"><label>Mes: '+monthSel("selO",k)+'</label></div>';
+  h+='<div class="grid2"><section class="card"><h2>Partos y abortos por grupo de edad — '+lblL(k)+'</h2>'+(d.o?'<div class="ch"><canvas id="cO1"></canvas></div>':'<p class="muted">Falta el reporte obstétrico de este mes.</p>')+'</section>';
+  h+='<section class="card"><h2>% de cesáreas y % de partos en adolescentes</h2><div class="ch"><canvas id="cO2"></canvas></div></section></div>';
+  h+='<div class="grid2"><section class="card"><h2>Nacimientos y abortos por mes</h2><div class="ch"><canvas id="cO3"></canvas></div></section>';
+  h+='<section class="card"><h2>Métodos de PF post evento obstétrico — '+lblL(k)+'</h2>'+(d.g?'<div class="ch"><canvas id="cO4"></canvas></div>':'<p class="muted">Requiere el Reporte Gerencial del mes.</p>')+'</section></div>';
+  if(d.o){h+='<section class="card"><h2>Detalle del reporte obstétrico — '+lblL(k)+'</h2><div class="scroll">'+obsTable(d.o)+'</div></section>';}
+  if(d.g){var g=d.g;h+='<section class="card"><h2>Otros datos obstétricos — '+lblL(k)+'</h2><table class="t"><tbody>'+
+    '<tr><td>Nacidos vivos 22–36 sem / ≥37 sem / no especificado</td><td class="r">'+g.nv.join(" / ")+'</td></tr>'+
+    '<tr><td>Defunciones fetales 22–27 / 28–36 / ≥37 / N.E.</td><td class="r">'+g.fet.join(" / ")+'</td></tr>'+
+    '<tr><td>Abortos (LUI / AMEU / medicamento / N.E.)</td><td class="r">'+g.abProc.slice(0,4).join(" / ")+'</td></tr>'+
+    '<tr><td>Oclusión tubaria (total / &lt;20 / 20–39 / 40+)</td><td class="r">'+((g.pfq["OCLUSION TUBARIA"]||[]).slice(0,4).join(" / ")||"—")+'</td></tr>'+
+    '<tr><td>Vasectomías (tradicional / sin bisturí)</td><td class="r">'+((g.pfq["VASECTOMIA TRADICIONAL"]||[0])[0])+' / '+((g.pfq["VASECTOMIA SIN BISTURI"]||[0])[0])+'</td></tr>'+
+    '<tr><td>Adolescentes aceptantes / no aceptantes de PF post evento</td><td class="r">'+g.post[16]+' / '+g.noAcep[1]+'</td></tr>'+
+    '<tr><td>Defunciones de recién nacidos en el hospital</td><td class="r">'+g.defRN+'</td></tr></tbody></table></section>';}
+  v.innerHTML=h;
+  document.getElementById("selO").onchange=function(e){SEL=e.target.value;render();};
+  var ks=keys();
+  if(d.o){var P=d.o.res.PARTO||[],A=d.o.res.ABORTO||[];
+    var grp=[["<15",[0,1]],["15–19",[2]],["20–24",[3]],["25–29",[4]],["30–34",[5]],["35–39",[6]],["40+",[7,8,9,10,11]]];
+    function gsum(arr,ix){return sum(ix.map(function(i){return arr[i]||0;}));}
+    charts.o1=bar("cO1",grp.map(function(x){return x[0];}),[{label:"Partos",data:grp.map(function(x){return gsum(P,x[1]);}),backgroundColor:PAL[0]},{label:"Abortos",data:grp.map(function(x){return gsum(A,x[1]);}),backgroundColor:PAL[1]}]);}
+  charts.o2=line("cO2",ks.map(lbl),[{label:"% cesáreas",data:ks.map(function(x){return IX.pces(DATA[x]);}),borderColor:PAL[0],backgroundColor:PAL[0]},{label:"% partos en adolescentes",data:ks.map(function(x){return IX.padol(DATA[x]);}),borderColor:PAL[1],backgroundColor:PAL[1]}],"p");
+  charts.o3=bar("cO3",ks.map(lbl),[{label:"Nacimientos",data:ks.map(function(x){return IX.nac(DATA[x]);}),backgroundColor:PAL[0]},{label:"Abortos",data:ks.map(function(x){return IX.abo(DATA[x]);}),backgroundColor:PAL[1]}]);
+  if(d.g){var p=d.g.post,L=["DIU","OTB","Solo hormonal","Implante 1 varilla","Preservativo fem.","Preservativo masc.","DIU medicado","Parche","Otro","Implante 2 varillas"],V=[p[0],p[4],p[8],p[9],p[10],p[11],p[12],p[13],p[14],p[15]];
+    charts.o4=hbar("cO4",L,[{label:"Aceptantes",data:V,backgroundColor:PAL[2]}]);}
+}
+function obsTable(o){
+  var h='<table class="t"><thead><tr><th>Concepto</th>'+AGES.map(function(a){return '<th class="r">'+a+'</th>';}).join("")+'<th class="r">Total</th></tr></thead><tbody>';
+  function rowsOf(title,obj){if(!obj)return "";var s='<tr class="sec"><td colspan="14">'+title+'</td></tr>';Object.keys(obj).forEach(function(n){s+='<tr><td>'+esc(cap(n))+'</td>'+obj[n].map(function(x){return '<td class="r">'+(x||"")+'</td>';}).join("")+'</tr>';});return s;}
+  h+=rowsOf("Atención obstétrica",o.res)+rowsOf("Aborto — tipo de procedimiento",o.ABORTO.proc)+rowsOf("Aborto — método de PF",o.ABORTO.pf)+rowsOf("Parto — tipo",o.PARTO.tipo)+rowsOf("Parto — producto",o.PARTO.producto)+rowsOf("Parto — método de PF",o.PARTO.pf);
+  return h+'</tbody></table>';
+}
+
+/* ---------- CARGAR DATOS ---------- */
+function vDatos(v){
+  var ks=keys();
+  var h='<section class="card"><h2>Agregar un mes nuevo</h2><p>Arrastra aquí los dos archivos que te manda Estadística (<b>reporteEgresos</b> y <b>ReporteEgresosObstetricia</b>, .xls o .xlsx). El tablero detecta solo el tipo de reporte y el mes.</p>'+
+   '<label class="drop" id="drop"><input type="file" id="fi" multiple accept=".xls,.xlsx,.htm,.html"><span>Toca para elegir archivos o arrástralos aquí</span></label><div id="pend"></div></section>';
+  h+='<section class="card"><h2>Meses cargados</h2><table class="t"><thead><tr><th>Mes</th><th>Reporte Gerencial</th><th>Reporte Obstétrico</th><th></th></tr></thead><tbody>'+
+   ks.slice().reverse().map(function(k){var d=DATA[k];return '<tr><td>'+lblL(k)+'</td><td>'+(d.g?"✓ "+esc((d.src&&d.src.g)||"cargado"):'<span class="miss">Falta</span>')+'</td><td>'+(d.o?"✓ "+esc((d.src&&d.src.o)||"cargado"):'<span class="miss">Falta</span>')+'</td><td class="r"><button class="btn sm" data-del="'+k+'">Quitar</button></td></tr>';}).join("")+'</tbody></table><div id="delc"></div></section>';
+  h+='<section class="card"><h2>Camas censables</h2><p class="muted">Se usan para % de ocupación, índice de rotación e intervalo de sustitución. Captura un registro nuevo solo cuando cambie el número de camas; aplica desde el mes indicado en adelante.</p><div class="scroll"><table class="t"><thead><tr><th>Vigente desde</th>'+SERV6.map(function(s){return '<th class="r">'+nice(s)+(s==="GINECO OBSTETRICIA"?" (incl. Ginecología)":"")+'</th>';}).join("")+'<th class="r">Total</th><th></th></tr></thead><tbody>'+
+   CAMAS.slice().sort(function(a,b){return a.desde<b.desde?-1:1;}).map(function(e){return '<tr><td>'+lblL(e.desde)+'</td>'+SERV6.map(function(s){return '<td class="r">'+fmt(e.v[s])+'</td>';}).join("")+'<td class="r b">'+fmt(sum(SERV6.map(function(s){return +e.v[s]||0;})))+'</td><td class="r"><button class="btn sm" data-delc="'+e.desde+'">Quitar</button></td></tr>';}).join("")+
+   '<tr><td><select id="cDes">'+ks.concat((function(){if(!ks.length)return [];var p=ks[ks.length-1].split("-").map(Number);p[1]++;if(p[1]>12){p[1]=1;p[0]++;}var nx=p[0]+"-"+String(p[1]).padStart(2,"0");return [nx];})()).map(function(k){return '<option value="'+k+'">'+lblL(k)+'</option>';}).join("")+'</select></td>'+SERV6.map(function(s){return '<td class="r"><input type="number" min="0" step="1" class="cin" data-s="'+s+'"></td>';}).join("")+'<td></td><td class="r"><button class="btn sm pri" id="svC">Guardar</button></td></tr></tbody></table></div><p id="msgC" class="muted"></p></section>';
+  h+='<section class="card"><h2>Respaldo</h2><p class="muted">Los datos se guardan dentro de este tablero. Como respaldo adicional puedes copiar los datos (texto JSON) y guardarlos en tu Dropbox; para restaurar, pégalos abajo.</p><button class="btn" id="cpJ">Copiar respaldo</button> <button class="btn" id="shR">Restaurar desde respaldo</button><div id="rest" hidden><textarea id="taR" rows="5" placeholder="Pega aquí el respaldo"></textarea><button class="btn pri" id="doR">Restaurar</button></div><p id="msgR" class="muted"></p></section>';
+  v.innerHTML=h;
+  var fi=document.getElementById("fi"),dr=document.getElementById("drop");
+  fi.onchange=function(){handleFiles(fi.files);};
+  dr.addEventListener("dragover",function(e){e.preventDefault();dr.classList.add("ov");});
+  dr.addEventListener("dragleave",function(){dr.classList.remove("ov");});
+  dr.addEventListener("drop",function(e){e.preventDefault();dr.classList.remove("ov");handleFiles(e.dataTransfer.files);});
+  document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){var k=b.dataset.del;document.getElementById("delc").innerHTML='<div class="note">¿Quitar '+lblL(k)+' del tablero? <button class="btn sm pri" id="yD">Sí, quitar</button> <button class="btn sm" id="nD">Cancelar</button></div>';
+    document.getElementById("yD").onclick=function(){delete DATA[k];persist("Se quitó "+lblL(k)+".");};document.getElementById("nD").onclick=function(){document.getElementById("delc").innerHTML="";};};});
+  document.getElementById("cpJ").onclick=function(){var b=this;try{navigator.clipboard.writeText(JSON.stringify({meta:META,camas:CAMAS,data:DATA})).then(function(){b.textContent="Copiado ✓";},function(){b.textContent="No se pudo copiar";});}catch(e){b.textContent="No se pudo copiar";}};
+  document.getElementById("shR").onclick=function(){document.getElementById("rest").hidden=false;};
+  document.getElementById("doR").onclick=function(){try{var j=JSON.parse(document.getElementById("taR").value);if(!j.data)throw 0;DATA=j.data;if(j.camas)CAMAS=j.camas;persist("Respaldo restaurado.");}catch(e){document.getElementById("msgR").textContent="El texto no es un respaldo válido.";}};
+  var lc=ks.length?camasFor(ks[ks.length-1]):null;
+  document.querySelectorAll(".cin").forEach(function(i){if(lc&&lc[i.dataset.s]!=null)i.value=lc[i.dataset.s];});
+  var svC=document.getElementById("svC");if(svC)svC.onclick=function(){var v={},ok=true;document.querySelectorAll(".cin").forEach(function(i){var x=i.value.trim();if(!/^\d+$/.test(x))ok=false;else v[i.dataset.s]=+x;});
+    if(!ok){document.getElementById("msgC").textContent="Captura un número entero (0 o más) en cada servicio.";return;}
+    var de=document.getElementById("cDes").value;CAMAS=CAMAS.filter(function(e){return e.desde!==de;});CAMAS.push({desde:de,v:v});persist("Camas censables guardadas (vigentes desde "+lblL(de)+").");};
+  document.querySelectorAll("[data-delc]").forEach(function(b){b.onclick=function(){var de=b.dataset.delc;CAMAS=CAMAS.filter(function(e){return e.desde!==de;});persist("Se quitó el registro de camas de "+lblL(de)+".");};});
+  renderPending();
+}
+async function handleFiles(list){
+  for(var i=0;i<list.length;i++){var f=list[i];try{var r=await parseFile(f);r.name=f.name;PENDING.push(r);}catch(e){PENDING.push({err:e.message||String(e),name:f.name});}}
+  renderPending();
+}
+function renderPending(){
+  var el=document.getElementById("pend");if(!el)return;
+  if(!PENDING.length){el.innerHTML="";return;}
+  el.innerHTML='<h3>Archivos leídos</h3><table class="t"><thead><tr><th>Archivo</th><th>Tipo</th><th>Mes</th><th>Verificación</th></tr></thead><tbody>'+PENDING.map(function(p){
+    if(p.err)return '<tr><td>'+esc(p.name)+'</td><td colspan="3" class="miss">No se pudo leer: '+esc(p.err)+'</td></tr>';
+    var info=p.type==="g"?("Egresos "+fmt(totRow(p.data)[1])+" · Defunciones "+fmt(totRow(p.data)[4])+" · Nacimientos "+fmt(p.data.nac[4])):("Partos "+fmt((p.data.res.PARTO||[])[12])+" · Abortos "+fmt((p.data.res.ABORTO||[])[12]));
+    var ex=DATA[p.key]&&DATA[p.key][p.type];
+    return '<tr><td>'+esc(p.name)+'</td><td>'+(p.type==="g"?"Reporte Gerencial":"Egresos Obstétricos")+'</td><td>'+lblL(p.key)+(ex?' <span class="pill warn">reemplazará el existente</span>':'')+'</td><td>'+info+'</td></tr>';}).join("")+'</tbody></table>'+
+    '<p><button class="btn pri" id="svP">Guardar en el tablero</button> <button class="btn" id="clP">Descartar</button></p><p id="msgP" class="muted"></p>';
+  document.getElementById("clP").onclick=function(){PENDING=[];renderPending();};
+  document.getElementById("svP").onclick=function(){var n=0;PENDING.forEach(function(p){if(p.err)return;var d=DATA[p.key]=DATA[p.key]||{};d[p.type]=p.data;d.src=d.src||{};d.src[p.type]=p.name;n++;});
+    var last=PENDING.filter(function(p){return !p.err;}).map(function(p){return p.key;}).sort().pop();PENDING=[];if(last)SEL=last;var gk=gkeys();CB=gk[gk.length-1];CA=gk[gk.length-2]||CB;
+    persist(n+" reporte(s) incorporado(s).");};
+}
+function persist(msg){
+  META.ts=Date.now();
+  var payload={meta:{ts:META.ts,updated:new Date().toISOString()},camas:CAMAS,data:DATA};
+  if(CAP&&CAP.publish){
+    var doc=buildDoc(payload);
+    CAP.publish(doc).then(function(){try{localStorage.removeItem(STORE);}catch(e){}},function(e){saveLocal(payload,msg+" No se pudo guardar en el tablero compartido ("+(e&&e.message||e)+"); quedó guardado en este navegador.");});
+    showMsg(msg+" Guardando…");return;
+  }
+  saveLocal(payload,msg+" Guardado en este navegador (usa “Copiar respaldo” para conservarlo).");
+}
+function saveLocal(payload,msg){try{localStorage.setItem(STORE,JSON.stringify(payload));META=payload.meta;META.local=true;}catch(e){}render();showMsg(msg);}
+function showMsg(m){var el=document.getElementById("msgP")||document.getElementById("msgR");if(!el){VIEW="datos";render();el=document.getElementById("msgR");}if(el)el.textContent=m;}
+function buildDoc(payload){
+  var json=JSON.stringify(payload).replace(/</g,"\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"es\"><head>"+HEAD+"<style id=\"css\">"+document.getElementById("css").textContent+"</style></head><body><div id=\"root\"></div><script id=\"seed\" type=\"application/json\">"+json+"<\/script><script id=\"app\">"+document.getElementById("app").textContent+"<\/script></body></html>";
+}
+
+/* ---------- gráficas ---------- */
+function baseOpts(f,horizontal){
+  var tick=function(v){return f==="p"?v+"%":v;};
+  var o={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,color:"#52514e"}},
+      tooltip:{callbacks:{label:function(c){var v=horizontal?c.parsed.x:c.parsed.y;return c.dataset.label+": "+fmt(v,f);}}}},
+    scales:{x:{grid:{display:!!horizontal,color:"#ecebe8"},ticks:{color:"#52514e"}},y:{beginAtZero:true,grid:{display:!horizontal,color:"#ecebe8"},ticks:{color:"#52514e"}}}};
+  if(horizontal)o.scales.x.ticks.callback=tick;else o.scales.y.ticks.callback=tick;
+  return o;
+}
+function mk(id,cfg){if(typeof Chart!=="undefined"){Chart.defaults.font.family='"Noto Sans",system-ui,sans-serif';}var el=document.getElementById(id);if(!el||typeof Chart==="undefined")return null;return new Chart(el,cfg);}
+function bar(id,labels,ds,f){ds.forEach(function(d){d.borderRadius=4;d.borderSkipped="start";d.maxBarThickness=28;d.borderColor="#fff";d.borderWidth={top:0,left:1,right:1,bottom:0};});var o=baseOpts(f);if(ds.length===1)o.plugins.legend.display=false;return mk(id,{type:"bar",data:{labels:labels,datasets:ds},options:o});}
+function hbar(id,labels,ds,f){ds.forEach(function(d){d.borderRadius=4;d.borderSkipped="start";d.maxBarThickness=22;});var o=baseOpts(f,true);o.indexAxis="y";o.interaction={mode:"nearest",axis:"y",intersect:false};if(ds.length===1)o.plugins.legend.display=false;return mk(id,{type:"bar",data:{labels:labels,datasets:ds},options:o});}
+function line(id,labels,ds,f){ds.forEach(function(d){d.borderWidth=d.borderWidth||2;d.pointRadius=d.pointRadius==null?4:d.pointRadius;d.pointHoverRadius=6;d.spanGaps=true;d.tension=0;d.pointBorderColor="#fff";d.pointBorderWidth=2;});var o=baseOpts(f);if(ds.length===1)o.plugins.legend.display=false;return mk(id,{type:"line",data:{labels:labels,datasets:ds},options:o});}
+
+if(typeof document!=="undefined"&&document.getElementById("root")){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();}
+</script></body></html>
